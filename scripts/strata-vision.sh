@@ -53,8 +53,8 @@ if (( rc > 1 )); then
   rm -f "$settings_dir/settings.env.tmp"
   exit 1
 fi
-mode=$(stat -c %a "$settings_dir/settings.env" 2>/dev/null || stat -f %Lp "$settings_dir/settings.env" 2>/dev/null || echo 600)
-chmod "$mode" "$settings_dir/settings.env.tmp"
+file_mode=$(stat -c %a "$settings_dir/settings.env" 2>/dev/null || stat -f %Lp "$settings_dir/settings.env" 2>/dev/null || echo 600)
+chmod "$file_mode" "$settings_dir/settings.env.tmp"
 {
   echo "STRATA_VISION=$mode"
   [[ -n "$model" ]] && echo "VISION_MODEL=$model"
