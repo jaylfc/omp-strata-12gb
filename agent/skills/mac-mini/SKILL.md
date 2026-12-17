@@ -1,18 +1,20 @@
 ---
 name: mac-mini
-description: Use the Mac mini for judge() and subagents. A subagent image review stays on the subagent model. Main-session screenshots use read ?q= on the Strata coder.
+description: Use the side model (provider `mac`) for judge() and subagents. A subagent image review stays on the subagent model. Main-session screenshots use read ?q= on the Strata coder.
 ---
 
-# Mac mini side model
+# Side model (directory name kept for the install path)
+
+Until 2026-10-29 the side model ran on a Mac mini; that machine was sold. With `SIDE_MACHINE=off` in `~/.config/omp-strata/settings.env` there is no side model and these calls run on the coder.
 
 The coder serves one request. The main session reads images through Strata. A subagent reads images on its own model. A second request on the coder drops the prompt cache. Judge and subagents go to the provider named `mac` in `~/.omp/profiles/omp-strata/agent/models.yml`.
 
 ## What to call
 
 - Saved image in the main session: `read <path>?q=<question>`. This uses `modelRoles.vision` on the Strata coder. It takes the coder's only slot, so the next coder turn reads the prompt cold.
-- Saved image in a subagent: the same `read <path>?q=<question>`. The extension returns the image on this subagent's model. That is the Mac while it answers. After the Mac call has continued on the coder, the image returns there.
-- Screenshot classification, yes/no, ranking: `judge()` in eval. This tries `modelRoles.judge` on the Mac. Batch questions in one call. If the Mac does not answer, omp continues that call on the coder.
-- Side work, research, or a long look that should not sit on the coder: the `task` tool. The extension pins every subagent to `SIDE_MODEL` in `agent/extensions/fail-loop-resteer.ts`. A failed Mac request continues on the coder.
+- Saved image in a subagent: the same `read <path>?q=<question>`. The extension returns the image on this subagent's model. That is the side model while it answers. After the side-model call has continued on the coder, the image returns there.
+- Screenshot classification, yes/no, ranking: `judge()` in eval. This tries `modelRoles.judge` on the side model. Batch questions in one call. If the side model does not answer, omp continues that call on the coder.
+- Side work, research, or a long look that should not sit on the coder: the `task` tool. The extension pins every subagent to `SIDE_MODEL` in `agent/extensions/fail-loop-resteer.ts`. A failed side-model request continues on the coder.
 - Numbers from the game, one probe after an edit: `cinderline/tools/where.mjs`, `touchprobe.mjs`, or `menutest.mjs`. Do not run `describe.mjs`. It holds this turn and lets the side model think the budget away.
 
 `completion()` stays blocked. It would call the coder.
@@ -25,4 +27,4 @@ Images must be PNG data URLs: `data:image/png;base64,...`. A WebP data URL is re
 
 ## Context
 
-The side model's `contextWindow` in `models.yml` must match the context LM Studio actually loaded. Handoff stays on the coder: omp 18.4.4 builds that summary on the session model's prompt cache. Leave the coder's `compactionModel` unset while `compaction.thresholdTokens` is above this context window.
+The side model's `contextWindow` in `models.yml` must match the context LM Studio actually loaded. Handoff stays on the coder: omp (checked on 18.4.4) builds that summary on the session model's prompt cache. Leave the coder's `compactionModel` unset while `compaction.thresholdTokens` is above this context window.
