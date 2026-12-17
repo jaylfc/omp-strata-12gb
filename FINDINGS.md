@@ -1,6 +1,6 @@
 # Findings
 
-These are measured results from running this profile on one machine: an RTX 3060 12 GB, an i5-10600, 78 GB of DDR4, and Strata serving `qwen3.8-flash-next-coder-iq1_m` with a 262144 context to omp 18.4.4 until 2026-10-06 and 18.6.1 since (see [UPSTREAM.md](UPSTREAM.md)). The test workload is a long autonomous `/goal` session on a browser game, plus a 40-run benchmark. Each section gives the date, the numbers, and the setting it led to. [README.md](README.md) lists every setting.
+These are measured results from running this profile on one machine: an RTX 3060 12 GB, an i5-10600, 78 GB of DDR4, and Strata serving `qwen3.8-flash-next-coder-iq1_m` with a 262144 context to omp 18.4.4 until 2026-10-06 and 18.6.1 since (see [UPSTREAM.md](UPSTREAM.md)). The test workload is a long autonomous `/goal` session on a browser game, plus a 40-run benchmark. Each section gives the date, the numbers, and the setting it led to. [README.md](README.md) lists every setting. These numbers belong to that stack: since 2026-12-15 the live deployment is upstream Strata 0.2.32 serving Qwen4-35B-A3B with `xhigh` as the default thinking effort (README, Current deployment), and the sections below were not re-run on it. Where the Mac mini appears, it was in use until its sale on 2026-10-29.
 
 ## Recommended coder settings
 
@@ -109,7 +109,7 @@ A subagent given screenshot paths may not realise it can see them. One answered 
 - the D-pad covered the game screen;
 - the D-pad's arrows were hidden behind its own bars.
 
-The extension now appends `read <path>?q=<question>` instructions to any subagent task that names an image path (PR #24). Overlaps and hidden elements can also be measured from element rectangles, without a vision model; that is planned as a webcheck option.
+The extension now appends `read <path>?q=<question>` instructions to any subagent task that names an image path (PR #24). Overlaps and hidden elements can also be measured from element rectangles, without a vision model; that is a planned webcheck option, not built yet.
 
 ## How a long session loses time
 
@@ -121,7 +121,7 @@ Of about six hours spent on one feature, about five went to process failures rat
 | ~2 | The greedy thinking loop | Sampling above |
 | ~2 | Building six throwaway end-to-end scripts to walk a bot to one screen, while finished, checked work sat uncommitted for three hours | A steer to commit, and to check the data directly in code |
 
-Planned additions to the extension:
+**Planned (not built)** additions to the extension:
 - a nudge to commit after a long stretch with a dirty tree;
 - a steer after five identical thinking blocks in a row.
 
@@ -165,7 +165,7 @@ Replaying that session's claims through `done-gate.ts` with the heuristic rule (
 
 The heuristic stops the bulk claims, but it lets the 14:39 completion through on the simulator. A pattern match on command text cannot tell a real probe from a flattering one. So the default rule is `verify`. `verify_item` runs the item's probe in the extension and records its exit code. `done` needs that item's latest run to have passed after the last edit. The first `goal complete` gets a per-criterion checklist (`goal-verify.ts`), and the goal completes only when the latest run of every criterion exited 0. Self-verification by the agent catches about 61% of wrong solutions and repairs about half of those (arXiv 2609.38812); a dedicated verification tool changes behaviour where a prompt to verify does not (arXiv 2610.01618).
 
-Deferred: a verifier in a fresh context. omp 18.6.1 gives an extension no context that is fresh and runs tools: `runEphemeralTurn` is one reply on the session's own model, with no tool execution. `task` subagents here are pinned to the side model, with the coder as fallback. The probes already run outside the coder; the round that lists and judges the criteria does not.
+**Planned (not built):** a verifier in a fresh context. omp 18.6.1 gives an extension no context that is fresh and runs tools: `runEphemeralTurn` is one reply on the session's own model, with no tool execution. `task` subagents here are pinned to the side model, with the coder as fallback. The probes already run outside the coder; the round that lists and judges the criteria does not.
 
 ## Reply cap (2026-11-01)
 

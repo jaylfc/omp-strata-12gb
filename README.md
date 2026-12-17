@@ -2,9 +2,11 @@
 
 Profile for [oh-my-pi](https://github.com/can1357/oh-my-pi) pointed at one local [Strata](https://github.com/Niko1221/Strata) server. Install the upstream `omp` binary, then apply this profile on top. The running agent keeps using that upstream binary. This repo is the guide for that one-machine setup, not a second client fork. omp itself runs unmodified; every change lives in this profile.
 
-The focus is a single card on one machine. Our setup also includes a Mac mini M4 with 24 GB, and we are experimenting with offloading judge calls, subagent chat, and subagent image reviews to it. Coding, handoff, smol, and the main session's screenshot questions stay on the Strata card. An install with no second machine does that work on the card.
+The focus is a single card on one machine. Until 2026-10-29 we also ran a Mac mini M4 with 24 GB as an optional side machine for judge calls, subagent chat, and subagent image reviews. That Mac was sold and no profile of ours routes to a Mac any more, so the profile now targets one machine: coding, handoff, smol, judge, subagents, and screenshot questions all run on the Strata card. The optional side-provider support stays in the code (see The side model); for one machine, set `SIDE_MACHINE=off`.
 
 Tested on omp 18.6.1 (and earlier 18.4.4) with `qwen3.8-flash-next-coder-iq1_m`, a 262144 context, and one request in flight. Upstream is ahead of that pin. See [UPSTREAM.md](UPSTREAM.md).
+
+**Current deployment (2026-12).** Since 2026-12-15 the live server is upstream Strata 0.2.32 serving Qwen4-35B-A3B (UD-IQ4_XS plus an MTP drafter) in a container, with an OpenAI-compatible gateway on `127.0.0.1:30180` and the model aliases `strata` and `qwen4`. The 3090 is power-capped at 300 W by its owner. The default thinking effort there is `xhigh`. Not yet in this profile: `agent/models.yml` still names `qwen3.8-flash-next-coder-iq1_m` on `http://127.0.0.1:8080/v1`, and `agent/strata.config.yml` still sets `medium` with a 3072-token budget. Everything below describes what the profile's code ships, and the measurements in FINDINGS.md were taken on the earlier Qwen3.8 stack.
 
 Measured results behind these settings (thinking level, sampling, compaction, engine, loop guard) are in [FINDINGS.md](FINDINGS.md). The short version: medium thinking with a 3072-token budget, Qwen's thinking sampling instead of Strata's greedy default, and compaction at 98304 tokens with a 40000-token recent window.
 
@@ -22,7 +24,7 @@ RTK's generated `extensions/rtk.ts` is not in this repo. `rtk init` writes it, a
 
 Strata here serves one request at a time and keeps one prompt-cache prefix. The log line is `prompt N tokens = R reused + M read in M ms`. A different request in the middle (a subagent on the same server, a title, a judge call, a compaction handoff) makes the next coder turn cold. Decode is about 17–25 tokens/s. A cold prefill of 100k–160k tokens has taken minutes. Repeated identical tool calls cost the same.
 
-The coder stays the main model. Coding, the main session's screenshots, handoff, and smol all run on it, which is the path for a single card. Judge, subagent chat, and a subagent's image review are the Mac mini experiment below: they try that machine when it is configured, and they continue on the coder when it does not answer.
+The coder stays the main model. Coding, the main session's screenshots, handoff, and smol all run on it, which is the path for a single card. Judge, subagent chat, and a subagent's image review try the optional side model (see The side model) when `SIDE_MACHINE=on`, the shipped default, and they continue on the coder when it does not answer. With `SIDE_MACHINE=off` they run on the coder directly.
 
 ## Every setting
 
@@ -50,19 +52,19 @@ The coder stays the main model. Coding, the main session's screenshots, handoff,
 | Repeated calls | extension, after 3 identical arguments | The next identical call is refused whether the earlier calls failed, succeeded, or mixed. A pure failure streak tells the model to determine why, and includes the oldest failure text. Emitting that same call again steers the session (`pi.sendUserMessage`, `deliverAs: "steer"`): the first steer asks for the cause and a different approach, the second tells the model to drop the step and move to the next item of the goal. Later repeats keep getting the second steer. The guard never aborts, because in omp an abort pauses the goal and stops the autonomous run. `read`, `grep`, `glob`, `find`, and `ls` may repeat up to 6 times in a row while they succeed, since after compaction or output trimming the model needs the same file again (without a cap one session read the same six lines 164 times); repeated failures of those tools are still refused. A cycle of 2–4 calls repeated three times in a row (A, B, A, B, A, B or A, B, C three times) is refused on its next step, with the cycle listed. A second check watches file state: omp stamps each edit result with the file's hash, and when edits bring a file back to the same earlier version twice, the next edit to that file is refused until the model commits or makes 15 other calls. In experiment 001 a three-step cycle (add a hint line, delete the duplicate, restore it) ran 39 edits; the file hash went #9EDB, #0A73, #4FD0 and back each time. Replayed through the guard, it stops at edit 8 with results visible and at edit 10 when shake had hidden them. A text turn does not reset the counter, and `--continue` rebuilds it from the session. The extension's own refusals do not count as runs. `wait`, `job`, `irc`, `yield`, `todo`, `goal`, `verify_item`, and `lesson_propose` (also as `xd://` writes) may repeat. The signature ignores `i` and `__intent`. |
 | Handoff speed | `handoff-speed.ts`, on (`OMP_STRATA_HANDOFF_SPEED=on`, `prefix`, or `off`) | On the handoff request only: restores the messages as the last coder turn sent them, so Strata reuses its cached prefix; asks for a document under 8,000 characters; caps the handoff's thinking at 1024 tokens. Details in Handoff speed. |
 | Read before edit | `read-before-edit.ts`, log-only (`OMP_STRATA_READ_GUARD=log`) | Covers what omp's `edit.enforceSeenLines` does not: a replace-mode edit (`old_string`) to a file the model has not seen this session, and a `write` over an existing file it has not seen or that changed on disk since. A file counts as seen when a result displayed it (`[path#TAG]`), a read or the model's own edit or write succeeded, or a bash viewing command (`cat`, `head`, `tail`, `sed -n`, `grep`, `rg`, ...) named it. Hashline edits pass through. `on` refuses with the exact `read` to run and lets the same call through on its third try; `log` only logs `read-before-edit would refuse`; `off` disables it. It stays at `log` until a bench A/B shows it helps. |
-| Operator pause | `operator-pause.ts`, `scripts/omp-pause.sh` | In goal mode one omp turn is a whole agent run, and `/goal pause` only applies when it ends; Esc aborts the step that is generating. `scripts/omp-pause.sh pause` creates `~/.config/omp-strata/pause-requested`, types `/goal pause`, and waits for omp to be idle. While the file exists the extension refuses each tool call before it runs and asks the model for a three-sentence status, so the run ends at the next step with nothing lost. `scripts/omp-pause.sh resume` resumes. It never presses Esc. |
+| Operator pause | `operator-pause.ts`, `scripts/omp-pause.sh` | In goal mode one omp turn is a whole agent run, and `/goal pause` only applies when it ends; Esc aborts the step that is generating. `scripts/omp-pause.sh pause [--timeout SECONDS]` (default 900) creates `~/.config/omp-strata/pause-requested`, types `/goal pause` into the omp screen session, and waits for omp to be idle; if omp is still busy at the timeout it removes the file and exits 1. While the file exists the extension refuses each tool call before it runs and asks the model for a three-sentence status, so the run ends at the next step with nothing lost. `scripts/omp-pause.sh resume` resumes, and `status` reports. It never presses Esc. `OMP_STRATA_CONTAINER` (default `imagelxc`; `none` runs on this machine), `OMP_STRATA_SCREEN` (default `omp`) and `OMP_STRATA_UID` (default `1000`) select the setup. |
 | Done gate | `done-gate.ts`: goal on, todo log, scope on, evidence `verify` | `todo done` and `goal complete` need evidence after the item opened and after the last file change. By default that evidence is the item's latest `verify_item` run, with exit 0. Without it the call is refused with the exact `verify_item` call to make. The same item goes through on its third try and logs `done-gate: overridden`. A `done` that names items in `items`/`list` without `task` or `phase` is rewritten to one task or one phase, or refused, because omp would mark every open task done. See Claims and evidence. |
 | `verify_item` | tool in `done-gate.ts`, `xd://verify_item` | Runs one item's probe (`bash -lc`, `pipefail`, 120 s default and 600 s maximum, process group killed afterwards) and returns the exit code and the last 40 lines. It refuses commands that only print, list, read, or syntax-check. |
 | Verify before goal complete | `goal-verify.ts`, on | The first `goal complete` of each goal is refused with the objective and a checklist: one `verify_item` per acceptance criterion. The goal completes only when the latest run of every criterion exited 0 and no newer reply has a FAIL line. It refuses 3 times at most per goal. |
 | Lessons | `lessons.ts`, `agent/lessons.jsonl`, on | Short rules shown once per session, at most 3 at a time, after a read, edit, write, bash command, or todo/goal call that matches their tags. `lesson_propose` saves a suggestion to `lessons-proposed.jsonl` only after a probe failed in the session. |
 | Constraint pinning | `handoff-speed.ts`, on (`OMP_STRATA_PIN`) | After each compaction, one hidden note: the goal objective verbatim, the item in progress, and RULES.md when the system prompt lacks it. |
-| Watcher | `watcher.ts`, log-only (`OMP_STRATA_WATCHER=log`) | Every 8 tool results (or 10 minutes into an active run) builds a digest of the current item, the last 12 calls, edits, commits, probes, repeats, guard events and done claims, and asks a second model on another machine for a typed verdict: progressing, looping, drifting, stuck on the environment, overclaiming, or waiting. It never calls the coder's server, never blocks a tool, and in `log` mode never touches the session; every check goes to `~/.config/omp-strata/watcher.jsonl` with the rule baseline beside it. See Watcher. |
-| Game probes | 3 per script since the last edit or write | `where.mjs`, `touchprobe.mjs`, `menutest.mjs`, and the other `cinderline/tools/*.mjs` probes share a count even when the shell pipeline changes. `describe.mjs` is refused. A screenshot question in the main session is `read <path>?q=<question>` on the coder. In a subagent, that read stays on the subagent's model. `judge()` tries the Mac, then the coder. |
+| Watcher | `watcher.ts`, log-only (`OMP_STRATA_WATCHER=log`) | Every 8 tool results (or 10 minutes into an active run) builds a digest of the current item, the last 12 calls, edits, commits, probes, repeats, guard events and done claims, and asks a second model (by default the side model, or a separate endpoint) for a typed verdict: progressing, looping, drifting, stuck on the environment, overclaiming, or waiting. It never calls the coder's server, never blocks a tool, and in `log` mode never touches the session; every check goes to `~/.config/omp-strata/watcher.jsonl` with the rule baseline beside it. See Watcher. |
+| Game probes | 3 per script since the last edit or write | `where.mjs`, `touchprobe.mjs`, `menutest.mjs`, `doorwalk.mjs`, `firstsnap.mjs`, `battletest.mjs`, `smoke.mjs` and `xcheck.mjs` (the `PROBE_RE` list in `fail-loop-resteer.ts`) share a count even when the shell pipeline changes. `describe.mjs` is refused. A screenshot question in the main session is `read <path>?q=<question>` on the coder. In a subagent, that read stays on the subagent's model. `judge()` tries the side model, then the coder. |
 | `completion()` | refused | That eval helper calls the coder and replaces the prefix. |
 | Browser eval pre-flight | refused before running | `browser.open("url")` with a string, and `tab.run(() => …)` that touches `document`, `window`, or `fetch` (it runs in Bun, not the page). The refusal shows the accepted form and points at `webcheck`. In a replay of 327 real eval cells from 2026-10-04 these two rules matched 50 of the 133 failures and none of the successes. |
-| `webcheck` | `tools/webcheck`, linked into `~/.local/bin` | One bash command loads a page in headless Chromium with a device (`--device iphone14promax`, `--landscape`, `--standalone` for an installed PWA), runs `--wait`, `--tap X,Y`, `--click`, `--key`, `--eval`, and `--shot` in order, and prints JSON: status, console errors, page errors, eval values, and the element under each tap. A small model gets a real browser without writing async code. Needs Node.js and a Chromium binary (`WEBCHECK_CHROME` overrides the path). |
+| `webcheck` | `tools/webcheck`, linked into `~/.local/bin` | One bash command loads a page in headless Chromium with a device (`--device iphone14promax`, `--landscape`, `--standalone` for an installed PWA), runs `--wait`, `--tap X,Y`, `--click`, `--key`, `--eval`, and `--shot` in order, and prints JSON: status, console errors, page errors, eval values, and the element under each tap. Devices are `iphone14promax`, `iphone15`, `iphonese`, `pixel7`, `ipad` and `desktop`; `--viewport WxH` with `--mobile` sets a custom size and `--timeout S` the page timeout (30 s). A small model gets a real browser without writing async code. Needs Node.js and a Chromium binary (`WEBCHECK_CHROME` overrides the path). |
 | `judge()` | allowed | It uses `modelRoles.judge`. With no judge role configured, the call errors; the 3-repeat block then stops a retry loop. |
-| Subagents | pinned or refused | See the side-model section. |
+| Subagents | pinned or refused | See The side model. |
 | RTK 0.51.0 | installed by `rtk init`, not vendored | Strips shell noise from context. omp needs `rtk` on `PATH` (0.23.0 or newer). |
 | Prompt cache | left on | `--prompt-cache 0`, `--adapt-swaps 0`, and `--pcie-frac 0` disable it. This profile does not do that. |
 
@@ -120,16 +122,16 @@ Set them in the environment that starts `omp-strata`. Every decision is logged i
 
 The watcher (below) can arm the done gate: in steer mode one overclaiming verdict makes the next `todo done` go through the gate as if it were `on`.
 
-Deferred: a verifier in a fresh context (a `task` subagent, or the side model); lesson weights, a byte budget, and a probing curator; and a 3-rep bench A/B before `OMP_STRATA_DONE_GATE_TODO=on`.
+**Planned (not built):** a verifier in a fresh context (a `task` subagent, or the side model); lesson weights, a byte budget, and a probing curator; and a 3-rep bench A/B before `OMP_STRATA_DONE_GATE_TODO=on`.
 
 ## Watcher
 
-`agent/extensions/watcher.ts` judges the coder's progress from outside, on a second machine, so it never takes the coder's single Strata slot or its prefix cache. The design, the labelled replay set and the model bake-off are in the lab, experiment 026.
+`agent/extensions/watcher.ts` judges the coder's progress from outside, on a separate endpoint (the side model by default), so it never takes the coder's single Strata slot or its prefix cache. The design, the labelled replay set and the model bake-off are in the lab, experiment 026.
 
 - **When.** Every `OMP_STRATA_WATCHER_EVERY` tool results (8), or after `OMP_STRATA_WATCHER_MINUTES` (10) while a run is active. One check at a time, in the background, with a 90 s timeout; a tool result never waits for it.
 - **What it sees.** A digest computed from the session branch: the goal, the current todo item and its time, edits and files, commits, probes passed and failed, scripts written on the item, repeats without a file change between them, loop-guard events and other refusals, environment errors, waits, every `todo done` or `goal complete` with or without a passing probe after the last edit, and the last 12 calls with their outcome. Passwords, tokens and keys are redacted before it leaves the machine.
 - **Who answers.** `OMP_STRATA_WATCHER_API`:
-  - `chat` (default): an OpenAI-compatible model answering JSON `{state, confidence, steer}`. With no `WATCHER_URL`/`WATCHER_MODEL` it uses `SIDE_BASE_URL`/`SIDE_MODEL_ID` from settings.env, i.e. the Mac side model.
+  - `chat` (default): an OpenAI-compatible model answering JSON `{state, confidence, steer}`. With no `WATCHER_URL`/`WATCHER_MODEL` it uses `SIDE_BASE_URL`/`SIDE_MODEL_ID` from settings.env, i.e. the side model.
   - `system1`: a decision model on llama.cpp `/v1/systemone` (for example Kev-4B). One described choice over the six states, option order shuffled per call; the steer is a template chosen by the state.
   - `rules`: no model, the computed-facts baseline. It is also the fallback when the endpoint fails.
   - `cascade` (the default when `WATCHER_S1_URL` names a System One endpoint, for example Kev-4B on `/v1/systemone`): the rules and the System One model flag first. Overclaiming is flagged on one verdict from either. Any other problem needs the rules to flag it and two System One verdicts in a row (threshold `WATCHER_S1_THRESHOLD`, 0.3). The chat model is then asked only about the non-overclaiming flags: it confirms (any problem state) or vetoes (progressing or waiting), and its line is the steer. Overclaiming flags stand, since the done gate backstops them. On the lab 026 held-out windows this caught 11 of 16 with 3 false alarms in 15, against 13/16 and 5/15 for the flag alone and 9/16 and 1/15 for the chat model alone. Over the whole replayed session it halved the alarms outside documented episodes (0.48 to 0.26 per active hour). The chat model ran on 29% of checks (median 15.5 s each).
@@ -144,8 +146,9 @@ Deferred: a verifier in a fresh context (a `task` subagent, or the side model); 
 | `OMP_STRATA_WATCHER_API` | `WATCHER_API` | `chat` |
 | `OMP_STRATA_WATCHER_URL` | `WATCHER_URL` | `SIDE_BASE_URL` |
 | `OMP_STRATA_WATCHER_MODEL` | `WATCHER_MODEL` | `SIDE_MODEL_ID` |
-| `OMP_STRATA_WATCHER_THRESHOLD` | `WATCHER_THRESHOLD` | chat 0.9, system1 0.4, rules 0.7 (fitted on the 026 train split) |
-| `OMP_STRATA_WATCHER_EVERY` / `_MINUTES` / `_TIMEOUT_S` / `_STEER_GAP_MIN` | `WATCHER_EVERY` / … | 8 / 10 / 90 / 15 |
+| `OMP_STRATA_WATCHER_THRESHOLD` | `WATCHER_THRESHOLD` | chat 0.9, system1 0.4, rules 0.7, cascade 0.9 (fitted on the 026 train split) |
+| `OMP_STRATA_WATCHER_EVERY` / `_MINUTES` / `_TIMEOUT_S` / `_STEER_GAP_MIN` | `WATCHER_EVERY` / `WATCHER_MINUTES` / `WATCHER_TIMEOUT_S` / `WATCHER_STEER_GAP_MIN` | 8 / 10 / 90 / 15 |
+| `OMP_STRATA_WATCHER_REPEAT_SPAN` | none (environment only) | 24 (how many recent calls the repeats-without-a-file-change count looks at) |
 | `OMP_STRATA_WATCHER_LOG` | `WATCHER_LOG` | `~/.config/omp-strata/watcher.jsonl` |
 | `OMP_STRATA_WATCHER_S1_URL` | `WATCHER_S1_URL` | unset (set it to enable `cascade`) |
 | `OMP_STRATA_WATCHER_S1_THRESHOLD` | `WATCHER_S1_THRESHOLD` | 0.3 |
@@ -154,10 +157,10 @@ Every check also logs `watcher: verdict` in the omp log.
 
 Measured on 417 replayed windows of the 2026-10-03 to 10-06 Cinderline session, scored on 31 frozen held-out windows (lab experiment 026):
 - The computed-facts rules caught 10 of 16 problem windows, with 3 false alarms in 15 ok windows.
-- Kev-4B Q4_K_M on `/v1/systemone` caught 9 of 16 with 2 false alarms, at 4.5 s per check and +3.6–4.3 GB on the Mac.
+- Kev-4B Q4_K_M on `/v1/systemone` caught 9 of 16 with 2 false alarms, at 4.5 s per check and +3.6–4.3 GB on the Mac mini then in use.
 - Gemma 4 12B on the side model caught 7 of 16 with no false alarms, at about 15 s per check under live traffic.
 
-Start in `log` mode on the side model. Steer mode waits for a week of labelled log rows.
+Start in `log` mode. Steer mode waits for a week of labelled log rows.
 
 ## Vision on the coder
 
@@ -167,7 +170,7 @@ Start in `log` mode on the side model. Steer mode waits for a week of labelled l
 
 A vision call is a request on the only coder slot, so the following turn misses the prompt prefix. Handoff stays on the coder. Leave `compactionModel` unset.
 
-That path is the main session. omp 18.4.4 answers `read <path>?q=<question>` with `modelRoles.vision` through a direct call. A busy Strata provider waits in `providers.maxInFlightRequests`. A subagent's copy of the extension rewrites that read so the image comes back to the subagent's own model. While the subagent is on the Mac, the review runs there and the coder keeps its slot. After a failed Mac request has continued the subagent on the coder, the same read returns the image on the coder. A one-machine install still answers the main session's screenshot questions on the card.
+That path is the main session. omp 18.4.4 answers `read <path>?q=<question>` with `modelRoles.vision` through a direct call. A busy Strata provider waits in `providers.maxInFlightRequests`. A subagent's copy of the extension rewrites that read so the image comes back to the subagent's own model. While the subagent is on the side model, the review runs there and the coder keeps its slot. After a failed side-model request has continued the subagent on the coder, the same read returns the image on the coder. A one-machine install still answers the main session's screenshot questions on the card.
 
 `install.sh` runs the vision script when `STRATA_DIR` or `~/Strata` contains a Strata checkout. The omp profile still installs if that checkout is absent.
 
@@ -186,15 +189,15 @@ The choice is saved in `~/.config/omp-strata/settings.env` (`STRATA_VISION`, `VI
 
 `SIDE_FALLBACK=off` in the same file stops judge and subagent calls from continuing on the coder when the side model fails. Each such fallback is a cold read of an 8–12K-token subagent prompt on the coder, and it evicts the main session's cached prompt, so the next main turn re-reads 55–61K tokens (about a minute on a 3060). With the coder's vision off, a fallback review also cannot see the screenshot. Leave it on for a one-machine install.
 
-`COMPACTION_MODEL=<provider/model>` in the same file moves compaction to that model: `apply.sh` sets the coder entry's `compactionModel` and puts `soft` first. Measured on 2026-10-04 with a 12B side model on a base M4, a mid-turn `soft` compaction of a 74K-token session blocked the coder for 14 minutes (a cold read of about 54K tokens on the Mac plus a 14K-character summary at about 14 tok/s). The coder's own `handoff` took about 6 minutes on the same session size. In omp 18.4.4 a mid-turn compaction does not run in the background, so leave this unset unless the side model reads and writes faster than the coder. If you do set it, the model's loaded context must hold the span older than `keepRecentTokens` (about 45K at a 65536 threshold) plus its summary.
+`COMPACTION_MODEL=<provider/model>` in the same file moves compaction to that model: `apply.sh` sets the coder entry's `compactionModel` and puts `soft` first. Measured on 2026-10-04 with a 12B side model on a base-M4 Mac mini (since sold), a mid-turn `soft` compaction of a 74K-token session blocked the coder for 14 minutes (a cold read of about 54K tokens on the Mac plus a 14K-character summary at about 14 tok/s). The coder's own `handoff` took about 6 minutes on the same session size. In omp 18.4.4 a mid-turn compaction does not run in the background, so leave this unset unless the side model reads and writes faster than the coder. If you do set it, the model's loaded context must hold the span older than `keepRecentTokens` (about 45K at a 65536 threshold) plus its summary.
 
-## The Mac mini experiment
+## The side model
 
-Our development setup includes a Mac mini M4 with 24 GB alongside the 12 GB Strata card. Offloading judge calls, subagent chat, and subagent image reviews to that Mac is an experiment. The repo's focus stays the single card. Coding, the main session's screenshots, handoff, and smol run on `strata/qwen3.8-flash-next-coder-iq1_m`, and an install with only that server still codes, reads screenshots, and compacts. Handoff stays on the coder. Leave `compactionModel` unset.
+Until 2026-10-29 our development setup included a Mac mini M4 with 24 GB alongside the 12 GB Strata card, and judge calls, subagent chat, and subagent image reviews were offloaded to it as an experiment. The Mac mini was sold on 2026-10-29. The only Mac we now have is a 16 GB MacBook Pro, and nothing routes to it. The code keeps the optional side provider (`mac` in `models.yml`) for anyone with a second OpenAI-compatible machine; without one, run `echo SIDE_MACHINE=off >> ~/.config/omp-strata/settings.env` and then `bash scripts/apply.sh`. The measurements below are from the Mac mini period. The repo's focus stays the single card. Coding, the main session's screenshots, handoff, and smol run on `strata/qwen3.8-flash-next-coder-iq1_m`, and an install with only that server still codes, reads screenshots, and compacts. Handoff stays on the coder. Leave `compactionModel` unset.
 
-`modelRoles.smol` is the coder. omp uses that role to compress a skill description into one routing hint of at most 12 words and 160 characters, and small background calls use it when no separate tiny model is set. The call does not walk `retry.fallbackChains` and stops after 30s. On 2026-10-04 a 108-token mac-mini prompt took 1.6–2.2s warm on the coder and 3.6–3.7s on the Mac. Both answers were 14 or 15 words, so omp kept the plain preview. The role stays on the coder, which is the machine a single-card install has. After the skill text changed, one cold coder call (108 prompt tokens, 19 generated, about 3.7s) returned `Use Mac mini for judge() and subagents; main-session screenshots use read ?q=`. That line is 12 words and 77 characters, so omp cached it. The same description does not call the coder again. A compression still uses the coder's only slot. Titles stay off (`--no-title`, and `title.refreshOnReplan: false`). `SMOL_MODEL=<provider/model>` in `~/.config/omp-strata/settings.env` moves that role to another model when one is available. Each smol call on the coder evicts its conversation; with `--kv-persist` that means a 1–2 GB save and a restore, measured at 31 saves (48 GB) in four hours of goal work.
+`modelRoles.smol` is the coder. omp uses that role to compress a skill description into one routing hint of at most 12 words and 160 characters, and small background calls use it when no separate tiny model is set. The call does not walk `retry.fallbackChains` and stops after 30s. On 2026-10-04 a 108-token mac-mini prompt took 1.6–2.2s warm on the coder and 3.6–3.7s on the Mac mini then in use. Both answers were 14 or 15 words, so omp kept the plain preview. The role stays on the coder, which is the machine a single-card install has. After the skill text changed, one cold coder call (108 prompt tokens, 19 generated, about 3.7s) returned `Use Mac mini for judge() and subagents; main-session screenshots use read ?q=`. That line is 12 words and 77 characters, so omp cached it. The same description does not call the coder again. A compression still uses the coder's only slot. Titles stay off (`--no-title`, and `title.refreshOnReplan: false`). `SMOL_MODEL=<provider/model>` in `~/.config/omp-strata/settings.env` moves that role to another model when one is available. Each smol call on the coder evicts its conversation; with `--kv-persist` that means a 1–2 GB save and a restore, measured at 31 saves (48 GB) in four hours of goal work.
 
-`agent/models.yml` has the side provider for that experiment: provider `mac`, an optional second OpenAI-compatible machine (we use LM Studio on a Mac mini). The repo ships placeholders, `http://127.0.0.1:1234/v1` and model id `side-model`. `apply.sh` fills the installed copy from these keys in `~/.config/omp-strata/settings.env`:
+`agent/models.yml` has the side provider: provider `mac`, an optional second OpenAI-compatible machine (until 2026-10-29 we used LM Studio on a Mac mini). The repo ships placeholders, `http://127.0.0.1:1234/v1` and model id `side-model`. `apply.sh` fills the installed copy from these keys in `~/.config/omp-strata/settings.env`:
 
 | Key | Default | What it sets |
 | --- | --- | --- |
@@ -203,37 +206,37 @@ Our development setup includes a Mac mini M4 with 24 GB alongside the 12 GB Stra
 | `SIDE_MODEL_NAME` | `Side model` | The display name. Quote it when it has spaces. |
 | `SIDE_CONTEXT` | `32768` | `contextWindow`. Match the context the server actually loaded. |
 | `SIDE_SUBAGENTS` | `on` | `off` installs the extension with `SIDE_MODEL = ""`, which refuses subagents. |
-| `SIDE_MACHINE` | `on` | `off` when there is no second machine: `modelRoles.judge`, `modelRoles.task` and the extension's `SIDE_MODEL` become the coder (`modelRoles.smol` in `strata.config.yml`), `retry.fallbackChains` is emptied, and a `mac/` `VISION_MODEL`, `SMOL_MODEL` or `COMPACTION_MODEL` stops the install. |
+| `SIDE_MACHINE` | `on` | Set `off` when there is no second machine (the case for our own setup since 2026-10-29): `modelRoles.judge`, `modelRoles.task` and the extension's `SIDE_MODEL` become the coder (`modelRoles.smol` in `strata.config.yml`), `retry.fallbackChains` is emptied, and a `mac/` `VISION_MODEL`, `SMOL_MODEL` or `COMPACTION_MODEL` stops the install. |
 
 `apply.sh` stops before installing anything when `VISION_MODEL`, `SMOL_MODEL`, or `COMPACTION_MODEL` names a `mac/` model other than `mac/<SIDE_MODEL_ID>`. A single-card install can leave the provider unused. Judge and subagent calls continue on the coder when the side machine does not answer.
 
 | Role | Where it runs |
 | --- | --- |
 | `modelRoles.vision` | The Strata coder, for the main session. A subagent's `read <path>?q=<question>` stays on the subagent's model. |
-| `modelRoles.judge` | The Mac first, then the coder. `judge()` and `judgeBatch()`. |
-| `modelRoles.task` | The Mac first, then the coder. The bundled task agent (`@task`). |
+| `modelRoles.judge` | The side model first, then the coder. `judge()` and `judgeBatch()`. |
+| `modelRoles.task` | The side model first, then the coder. The bundled task agent (`@task`). |
 | `modelRoles.smol` | The Strata coder. Skill compression and other small calls. |
 | Coder `compactionModel` | unset. Handoff uses the session model. |
 
 `SIDE_MODEL` in `agent/extensions/fail-loop-resteer.ts` is the placeholder `mac/side-model`. `apply.sh` installs the extension with `mac/<SIDE_MODEL_ID>` in its place, so every subagent, including eval `agent()`, is pinned to the side model. `SIDE_SUBAGENTS=off` installs it as `""`, which refuses subagents when that provider is gone. Edit `settings.env` rather than the installed file: `apply.sh` overwrites it.
 
-`retry.fallbackChains` lists the coder under that Mac model and under `judge` and `task`. Smol is already the coder, so it has no chain. The Mac is still the first try for judge and subagents. When the request fails, omp continues it on the coder. That uses the coder's only slot, so the next coder turn reads the prompt cold. `retry.fallbackRevertPolicy` stays `cooldown-expiry`, so a later call tries the Mac again after the suppression window.
+`retry.fallbackChains` lists the coder under that side model and under `judge` and `task`. Smol is already the coder, so it has no chain. The side model is still the first try for judge and subagents when `SIDE_MACHINE=on`. When the request fails, omp continues it on the coder. That uses the coder's only slot, so the next coder turn reads the prompt cold. `strata.config.yml` does not set `retry.fallbackRevertPolicy`; it is left at omp's value, which this profile was written against as `cooldown-expiry`, so a later call tries the side model again after the suppression window.
 
-On 2026-10-04 our side model changed from a dense 27B (MLX, 2-bit) to a 12B vision model (Q4_0 GGUF, loaded at 32768 context with 2 parallel slots; compaction stays on the coder, so the Mac keeps memory free for on-demand image generation). On a base M4, the dense 27B read a 6.5K-token prompt at about 31 tok/s and decoded at about 2 tok/s while other requests were queued, so each screenshot review took many minutes. LM Studio's just-in-time model loading is off, so a request can never load the model again with default settings.
+On 2026-10-04 our side model (then on the Mac mini) changed from a dense 27B (MLX, 2-bit) to a 12B vision model (Q4_0 GGUF, loaded at 32768 context with 2 parallel slots; compaction stays on the coder, so the Mac keeps memory free for on-demand image generation). On a base M4, the dense 27B read a 6.5K-token prompt at about 31 tok/s and decoded at about 2 tok/s while other requests were queued, so each screenshot review took many minutes. LM Studio's just-in-time model loading is off, so a request can never load the model again with default settings.
 
 Two LM Studio facts decide that entry (first measured with the dense 27B, and they hold for any model served there):
 
-- omp sends images as WebP data URLs. LM Studio answers `400 'url' field must be a base64 encoded image` for those. The Mac model sets `imageInputDecoder: stb`, and so does the coder. A direct HTTP call must send `data:image/png;base64,...`.
+- omp sends images as WebP data URLs. LM Studio answers `400 'url' field must be a base64 encoded image` for those. The side model sets `imageInputDecoder: stb`, and so does the coder. A direct HTTP call must send `data:image/png;base64,...`.
 - The model thinks unless the request sets `reasoning_effort` to `none`. Thinking can spend the whole `max_tokens` budget and return empty content. Set `compat.extraBody.reasoning_effort: none`.
 
-`providers.maxInFlightRequests` for the Mac is `1`, so a judge call and a subagent queue there instead of loading the model twice. The coder's slot stays separate, so one Mac call can overlap one coder turn. A main-session vision call is a coder turn. A subagent image review runs on the subagent's model, so it overlaps the coder while the Mac is answering.
+`providers.maxInFlightRequests` for the side provider (`mac`) is `1`, so a judge call and a subagent queue there instead of loading the model twice. The coder's slot stays separate, so one side-model call can overlap one coder turn. A main-session vision call is a coder turn. A subagent image review runs on the subagent's model, so it overlaps the coder while the Mac is answering.
 
-The `mac-mini` skill tells the agent which call goes where. `RULES.md` stays the short always-on reminder. `apply.sh` replaces `RULES.md` from this repo on every install.
+The `mac-mini` skill (directory name kept for the install path; it now describes the side model) tells the agent which call goes where. `RULES.md` stays the short always-on reminder. `apply.sh` replaces `RULES.md` from this repo on every install.
 
 ## What this profile does not change
 
 - The installed omp binary. Loop handling (blocking at three, covering successes and mixed repeats, blocking `completion()`, pinning or refusing subagents) lives in this profile's extension.
-- Strata's listen address. It stays on `127.0.0.1:8080`.
+- Strata's listen address. The profile's `baseUrl` stays on `127.0.0.1:8080` (the live gateway is on 30180, see Current deployment; not yet in this profile).
 - The coder output cap, unless a measured generation is cut off at 4096.
 - The goal session. Extensions load at process start. Pickup is `/goal pause`, exit, `omp-strata --continue --auto-approve --no-title`, then `/goal resume` on the same goal.
 
@@ -256,7 +259,7 @@ After that:
 | `omp update` | Upstream's own updater. |
 | `omp-strata update` | `git pull` of this repo, then `scripts/install.sh`. |
 
-`install.sh` links `bin/omp-strata` into `~/.local/bin`, adds the `omp-strata` shell function to `~/.bashrc`, runs `apply.sh`, and enables Strata vision when a checkout is at `STRATA_DIR` or `~/Strata`. `apply.sh` installs the extension, the `mac-mini` skill, `RULES.md`, and `models.yml`, and merges `agent/strata.config.yml` with `omp --profile=omp-strata config set`. Theme keys already in the profile `config.yml` stay. `strata.config.yml` is the only list of keys; `scripts/config-pairs.py` maps it onto `omp config list --json` and needs PyYAML (`python3-yaml`).
+`install.sh` links `bin/omp-strata` into `~/.local/bin`, adds the `omp-strata` shell function to `~/.bashrc`, runs `apply.sh`, and enables Strata vision when a checkout is at `STRATA_DIR` or `~/Strata`. `apply.sh` installs the extensions (`fail-loop-resteer.ts`, `read-before-edit.ts`, `operator-pause.ts`, `handoff-speed.ts`, `done-gate.ts`, `goal-verify.ts`, `lessons.ts`, `tasklist.ts`, `watcher.ts`), `lessons.jsonl`, the `mac-mini` skill, `RULES.md`, and `models.yml`, and merges `agent/strata.config.yml` with `omp --profile=omp-strata config set`. Theme keys already in the profile `config.yml` stay. `strata.config.yml` is the only list of keys; `scripts/config-pairs.py` maps it onto `omp config list --json` and needs PyYAML (`python3-yaml`).
 
 `agent/models.yml` points Strata at `http://127.0.0.1:8080/v1`. On imagelxc, where `/opt/host-omp/omp` exists, `apply.sh` rewrites the installed copy to `http://127.0.0.1:18080/v1`. The same install restores `/usr/local/bin/omp` to the upstream binary and links `/usr/local/bin/omp-strata`. The first imagelxc install moves the old default `~/.omp/agent` into the profile, because that directory was this profile before the split.
 
@@ -286,6 +289,10 @@ bash scripts/check-upstream.sh
 bash scripts/check-upstream.sh --write
 ```
 
+## Tests
+
+`tests/` holds bun tests for the extensions: run `bun test tests/`. `.github/workflows/test.yml` runs `bun test` (Bun 1.4.2) on every pull request and every push to `main`.
+
 ## Layout
 
 ```
@@ -300,6 +307,8 @@ agent/extensions/goal-verify.ts          verification checklist before goal comp
 agent/extensions/lessons.ts              lessons shown when their tags match, lesson_propose tool
 agent/extensions/watcher.ts              off-node progress watcher: digest, typed verdict, log or steer, done-gate arming
 agent/extensions/tasklist.ts             ledger mirror, list check, re-injection, probe map
+agent/extensions/read-before-edit.ts     read-before-edit guard (log-only by default)
+agent/extensions/operator-pause.ts       refuses tool calls while the pause file exists
 agent/lessons.jsonl                      curated lessons (one JSON object per line)
 tests/                                   bun tests for the extensions (`bun test tests/`)
 tools/webcheck/                          one-command browser check that prints JSON
@@ -311,9 +320,11 @@ scripts/strata-vision.sh                 vision on the coder, or off with images
 scripts/restart-strata.sh                restart the running Strata server with the same command
 scripts/config-pairs.py                  strata.config.yml -> `omp config set` pairs
 scripts/migrate-profile.sh               imagelxc one-time move of the old default agent
+scripts/omp-pause.sh                     pause or resume a goal without aborting the running step
 scripts/self-update.sh                   pull this repo and install it
 scripts/host-self-update.sh              hourly host entry, runs the update in imagelxc
-scripts/systemd/                         user timer for the hourly pull
+scripts/systemd/                         omp-strata-update.service and .timer: hourly pull
+.github/workflows/                       test.yml (bun test), upstream-pin.yml (daily pin check)
 scripts/check-upstream.sh                compare the pin with upstream
 UPSTREAM.md                              tested omp, latest release
 FINDINGS.md                              measured results behind the settings
