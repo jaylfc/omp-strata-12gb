@@ -22,6 +22,21 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
   (0.9) and the `fallbackRevertPolicy` wording.
 - Deferred items are labelled "Planned (not built)".
 
+### Fixed
+- scripts/strata-vision.sh kept the requested vision mode only by luck: a variable named for the file permissions
+  overwrote the vision mode, so `scripts/strata-vision.sh <mode>` could save the wrong STRATA_VISION value to
+  ~/.config/omp-strata/settings.env. Users of `scripts/strata-vision.sh <mode>` got the wrong vision setting saved.
+  The variable is now file_mode. Verify: run `scripts/strata-vision.sh off` then `grep STRATA_VISION
+  ~/.config/omp-strata/settings.env`. Covered by tests/strata-vision.test.sh.
+- scripts/strata-vision.sh copied the permissions of settings.env with GNU-only `chmod --reference`, which fails
+  silently on macOS and BSD and could leave the rewritten settings.env readable by other users. It now reads the
+  mode with `stat -c %a`, falls back to BSD `stat -f %Lp`, and uses 600 if both fail. Covered by
+  tests/strata-vision.test.sh.
+- scripts/apply.sh leaked a temporary config file in /tmp every time settings.env overrides were used, because a
+  later EXIT trap replaced the one that removed it. Users of settings.env overrides left a temp file behind on
+  every run. The temp path is now tracked separately and removed by the final trap; the repo's
+  agent/strata.config.yml is never deleted. Covered by tests/apply-temp-leak.test.sh.
+
 ### Planned (not built)
 - Point the coder at the current Qwen4 gateway and make `SIDE_MACHINE=off` the default (the side machine is gone).
   Until then, set `SIDE_MACHINE=off` in `~/.config/omp-strata/settings.env` and run `scripts/apply.sh`.
