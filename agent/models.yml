@@ -6,14 +6,14 @@ providers:
     compat:
       qwenTemplateReasoningEffort: true
       extraBody:
-        reasoning_effort: medium
-        reasoning_budget_tokens: 3072
+        reasoning_effort: xhigh
+        
         temperature: 1.0
         top_p: 0.95
         top_k: 20
     models:
-      - id: qwen3.8-flash-next-coder-iq1_m
-        name: Qwen3.8-Flash-Next Coder
+      - id: qwen4
+        - name: Qwen4-35B-A3B
         reasoning: true
         input: [text, image]
         imageInputDecoder: stb
