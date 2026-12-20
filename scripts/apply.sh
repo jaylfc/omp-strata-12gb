@@ -23,9 +23,10 @@ SIDE_MODEL_NAME="Side model"
 SIDE_CONTEXT=32768
 # SIDE_SUBAGENTS=off refuses subagents instead of pinning them to the side model.
 SIDE_SUBAGENTS=on
-# SIDE_MACHINE=off: there is no second machine. Judge, task and subagents run on the coder,
-# with no fallback chain (a chain from the coder to itself only repeats the failure).
-SIDE_MACHINE=on
+# SIDE_MACHINE=off (the default): there is no second machine. Judge, task and subagents run on the
+# coder, with no fallback chain (a chain from the coder to itself only repeats the failure).
+# SIDE_MACHINE=on in ~/.config/omp-strata/settings.env re-enables the side model.
+SIDE_MACHINE=off
 settings="${XDG_CONFIG_HOME:-$HOME/.config}/omp-strata/settings.env"
 if [[ -f "$settings" ]]; then
   # shellcheck disable=SC1090

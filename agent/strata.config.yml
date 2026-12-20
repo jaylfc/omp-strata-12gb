@@ -1,22 +1,22 @@
 # Merge these keys into ~/.omp/profiles/omp-strata/agent/config.yml.
 # omp config set does that. Replacing the whole file would drop the theme.
 modelRoles:
-  vision: strata/qwen3.8-flash-next-coder-iq1_m
+  vision: strata/qwen4
   judge: mac/side-model
   task: mac/side-model
-  smol: strata/qwen3.8-flash-next-coder-iq1_m
-# Smol stays on the coder. Judge and task try the Mac first.
-# A failed Mac request continues on the coder.
-# cooldown-expiry tries the Mac again after the suppression window.
+  smol: strata/qwen4
+# Smol stays on the coder. Judge and task use the side model only when SIDE_MACHINE=on;
+# otherwise apply.sh points them at the coder and clears the fallback chains.
+# With SIDE_MACHINE=on a failed side request continues on the coder.
 retry:
   modelFallback: true
   fallbackChains:
     "mac/side-model":
-      - strata/qwen3.8-flash-next-coder-iq1_m
+      - strata/qwen4
     judge:
-      - strata/qwen3.8-flash-next-coder-iq1_m
+      - strata/qwen4
     task:
-      - strata/qwen3.8-flash-next-coder-iq1_m
+      - strata/qwen4
 compaction:
   methodOrder:
     - shake
@@ -36,7 +36,7 @@ tools:
   artifactSpillThreshold: 10
   artifactHeadBytes: 10
   artifactTailBytes: 10
-defaultThinkingLevel: medium
+defaultThinkingLevel: xhigh
 startup:
   checkUpdate: false
 providers:
