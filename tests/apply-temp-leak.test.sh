@@ -26,6 +26,7 @@ PATH="$tmp/bin:$PATH"
 
 cat >"$tmp/.config/omp-strata/settings.env" <<'EOF'
 STRATA_VISION=off
+SIDE_MACHINE=on
 VISION_MODEL=mac/side-model
 EOF
 
