@@ -8,6 +8,21 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
 ## [Unreleased]
 
 ### Changed
+- **The coder is now Qwen4, with full thinking, and the side machine is off by default** (agent/models.yml,
+  agent/strata.config.yml, scripts/apply.sh, README.md).
+  - What changed: the coder is `strata/qwen4` at `http://127.0.0.1:30180/v1` (was `qwen3.8-flash-next-coder-iq1_m` on
+    port 8080). `reasoning_effort` and `defaultThinkingLevel` are `xhigh` (were `medium`), and the 3072-token
+    reasoning budget is gone. `SIDE_MACHINE` defaults to `off`, so judge, task and subagents run on the coder.
+  - Why: the live server moved to Qwen4 on Strata 0.2.32 in 2026-12, and the side machine was sold on 2026-10-29, so a
+    fresh install pointed at a retired model and sent judge and task calls to a placeholder server.
+  - How to use it: run `scripts/apply.sh`, or wait for `self-update.sh`; a running session restarts through the
+    restart hook.
+  - Upgrade notes: an install with its own Strata on port 8080, or a different model id, must set its own values (edit
+    `agent/models.yml` and the `strata/qwen4` names in `agent/strata.config.yml`, or serve on 30180 as `qwen4`). A
+    `mac/` model in `VISION_MODEL`, `SMOL_MODEL` or `COMPACTION_MODEL` now stops the install unless `settings.env`
+    also says `SIDE_MACHINE=on`. Inside imagelxc (retired) the 18080 proxy rewrite no longer applies to this address.
+  - Rollback: `git revert` this change, then run `scripts/apply.sh`. `SIDE_MACHINE=on` in
+    `~/.config/omp-strata/settings.env` restores side-model routing on its own.
 - **Docs match the code and the current deployment** (README.md, FINDINGS.md, UPSTREAM.md,
   agent/skills/mac-mini/SKILL.md). The Mac mini used as a side machine was sold on 2026-10-29; the docs now describe
   it as history and the side model as optional. A "Current deployment (2026-12)" note in the README says what the
@@ -36,10 +51,6 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
   later EXIT trap replaced the one that removed it. Users of settings.env overrides left a temp file behind on
   every run. The temp path is now tracked separately and removed by the final trap; the repo's
   agent/strata.config.yml is never deleted. Covered by tests/apply-temp-leak.test.sh.
-
-### Planned (not built)
-- Point the coder at the current Qwen4 gateway and make `SIDE_MACHINE=off` the default (the side machine is gone).
-  Until then, set `SIDE_MACHINE=off` in `~/.config/omp-strata/settings.env` and run `scripts/apply.sh`.
 
 ## 2026-11-01
 
