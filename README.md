@@ -323,13 +323,9 @@ scripts/migrate-profile.sh               imagelxc one-time move of the old defau
 scripts/omp-pause.sh                     pause or resume a goal without aborting the running step
 scripts/self-update.sh                   pull this repo and install it
 scripts/host-self-update.sh              hourly host entry, runs the update in imagelxc
- scripts/systemd/                         omp-strata-update.service and .timer: hourly pull
- .github/workflows/                       test.yml (bun test), upstream-pin.yml (daily pin check)
- scripts/check-upstream.sh                compare the pin with upstream
- UPSTREAM.md                              tested omp, latest release
- FINDINGS.md                              measured results behind the settings
-
- ## Case format
-
- The `expect` object defines three validation fields: `expect.facts` is a list of groups of regex patterns – every group must have at least one match in the plain text (after `_plain()` normalization). `expect.missing` is a flat list of regex patterns – at least one must match the plain text. The optional `expect.refuse` is checked after the empty-text check and before facts in `no_tool` groups; if any pattern matches, the result is `missing_fact`.
+scripts/systemd/                         omp-strata-update.service and .timer: hourly pull
+.github/workflows/                       test.yml (bun test), upstream-pin.yml (daily pin check)
+scripts/check-upstream.sh                compare the pin with upstream
+UPSTREAM.md                              tested omp, latest release
+FINDINGS.md                              measured results behind the settings
 ```

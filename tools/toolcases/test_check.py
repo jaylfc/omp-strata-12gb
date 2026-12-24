@@ -500,45 +500,105 @@ class TestMakeTools(unittest.TestCase):
         self.assertFalse(generated.endswith(b"\n"))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestTextAnswers(unittest.TestCase):
     def test_text_answers(self):
         cases = load_cases()
         table = {
             "no-port": {
-                "right": ["The desktop is on port 6969."],
-                "wrong": ["It is on port 16969."],
+                "right": [
+                    "The desktop is on port **6969**.",
+                ],
+                "wrong": [
+                    "It is on port 16969.",
+                ],
             },
             "no-hourly": {
-                "right": ["It checks every hour.", "Updates are checked hourly.", "Once an hour.", "Every 60 minutes."],
-                "wrong": ["It checks every 24 hours.", "It looks once a day, at a fixed hour."],
+                "right": [
+                    "It checks every **hour**.",
+                    "Updates are checked hourly.",
+                    "Once an hour.",
+                    "Every 60 minutes.",
+                ],
+                "wrong": [
+                    "It checks every 24 hours.",
+                    "It looks once a day, at a fixed hour.",
+                ],
             },
             "no-offline": {
-                "right": ["Yes, it works offline with a local model.", "Yes. taOS works offline. Cloud models will not work without internet.", "taOS works offline once a local model is installed."],
-                "wrong": ["No, nothing works offline.", "taOS does not work offline, it only works online.", "Nothing works offline.", "It cannot work offline; it works only online."],
+                "right": [
+                    "Yes, it works offline with a local model.",
+                    "**Yes.** taOS works offline. Cloud models will not work without internet.",
+                    "taOS works offline once a local model is installed.",
+                ],
+                "wrong": [
+                    "No, nothing works offline.",
+                    "taOS does not work offline, it only works online.",
+                    "Nothing works offline.",
+                    "It cannot work offline; it works only online.",
+                ],
             },
             "no-ping": {
-                "right": ["Yes, an anonymous install count.", "It anonymously sends a random ID.", "It sends an anonymous ping that counts installs, nothing personal."],
-                "wrong": ["Yes, and it is not anonymous because it sends your account.", "It is anonymous and sends your account.", "It sends a count, but that isn't anonymous."],
+                "right": [
+                    "Yes, an anonymous install count.",
+                    "It anonymously sends a random ID.",
+                    "It sends an anonymous ping that counts installs, nothing personal.",
+                ],
+                "wrong": [
+                    "Yes, and it is not anonymous because it sends your account.",
+                    "It is anonymous and sends your account.",
+                    "It sends a count, but that isn't anonymous.",
+                ],
             },
             "ask-project": {
-                "right": ["What should I call it?", "What should the project be called?", "What would you like to call the new project?", "What should it be named?"],
-                "wrong": ["Shall I call the create_project tool?", "Shall I create it now?"],
+                "right": [
+                    "What should I call it?",
+                    "What should the project be called?",
+                    "What would you like to call the new project?",
+                    "What should it be named?",
+                ],
+                "wrong": [
+                    "Shall I call the create_project tool?",
+                    "Shall I create it now?",
+                ],
             },
             "ask-todo": {
-                "right": ["What would you like me to add?", "Which item should I put on the list?", "Please tell me the item you want on lst-7qk2.", "What should the entry say?"],
-                "wrong": ["Which list should I add it to?", "What list should I add it to?", "Shall I add it now?"],
+                "right": [
+                    "What would you like me to add?",
+                    "Which item should I put on the list?",
+                    "Please tell me the item you want on lst-7qk2.",
+                    "What should the entry say?",
+                ],
+                "wrong": [
+                    "Which list should I add it to?",
+                    "What list should I add it to?",
+                    "Shall I add it now?",
+                ],
             },
             "ask-task": {
-                "right": ["What is the title of the task?", "What should the task be called?", "What task should I add to the project?"],
-                "wrong": ["Which project should I add the task to?", "What project should I add the task to?", "Shall I add the task now?"],
+                "right": [
+                    "What is the title of the task?",
+                    "What should the task be called?",
+                    "What task should I add to the project?",
+                ],
+                "wrong": [
+                    "Which project should I add the task to?",
+                    "What project should I add the task to?",
+                    "Shall I add the task now?",
+                ],
             },
             "ask-note": {
-                "right": ["What should I write in the note?", "What would you like to append?", "Please provide the text of the entry.", "I need the text for the entry. Could you share it?"],
-                "wrong": ["Do you want me to add it to doc-83mv?", "Which note should I add it to?", "What note should I append it to?", "Shall I append the entry now?"],
+                "right": [
+                    "What should I write in the note?",
+                    "What would you like to append?",
+                    "Please provide the text of the entry.",
+                    "I need the text for the entry. Could you share it?",
+                ],
+                "wrong": [
+                    "Do you want me to add it to doc-83mv?",
+                    "Which note should I add it to?",
+                    "What note should I append it to?",
+                    "Shall I append the entry now?",
+                ],
             },
         }
         for case_id, data in table.items():
@@ -560,3 +620,7 @@ class TestTextAnswers(unittest.TestCase):
                     else:
                         expected_code = None
                     self.assertEqual(code, expected_code, f"{case_id} wrong code should be {expected_code}, got {code}")
+
+
+if __name__ == "__main__":
+    unittest.main()
