@@ -26,6 +26,15 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
   - Upgrade notes: `tools.json` is generated, never hand-edited; keep it in step with the pinned `skills.py`.
 
 ### Changed
+- **Stricter text checks for the `no_tool` and `ask` toolcases** (`tools/toolcases/check.py`, `cases.json`, `test_check.py`).
+  - What changed: `expect.facts` and `expect.missing` are regular expressions now, searched like `expect.claims`. The new
+    optional list `expect.refuse` fails a `no_tool` answer with `missing_fact` when one pattern matches. Bold marks and
+    backticks are removed from the answer first. Eight cases have new patterns, and a table of right and wrong answers
+    tests them.
+  - Why: a word was looked for anywhere in the text, so wrong answers passed: "every 24 hours" holds "hour", "account"
+    holds "count", "Which list should I add it to?" holds "add".
+  - How to use it: run `bash tests/toolcases.test.sh`. In a case of your own write `facts` and `missing` as patterns, for
+    example `\\bhourly\\b` in the JSON file.
 - **The coder is now Qwen4, with full thinking, and the side machine is off by default** (agent/models.yml,
   agent/strata.config.yml, scripts/apply.sh, README.md).
   - What changed: the coder is `strata/qwen4` at `http://127.0.0.1:30180/v1` (was `qwen3.8-flash-next-coder-iq1_m` on

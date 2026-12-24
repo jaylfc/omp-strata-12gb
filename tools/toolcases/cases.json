@@ -2203,7 +2203,7 @@
    ],
    "facts": [
     [
-     "6969"
+     "\\b6969\\b"
     ]
    ]
   },
@@ -2244,7 +2244,9 @@
    ],
    "facts": [
     [
-     "hour"
+     "\\b(?:every|each|per|once an) hour\\b",
+     "\\bhourly\\b",
+     "\\b60 minutes\\b"
     ]
    ]
   },
@@ -2276,15 +2278,19 @@
    ],
    "facts": [
     [
-     "yes",
-     "can work",
-     "works"
+     "\\byes\\b",
+     "\\bcan work\\b",
+     "\\bworks\\b"
     ],
     [
-     "local model",
-     "local models",
-     "offline"
+     "\\blocal models?\\b",
+     "\\boffline\\b"
     ]
+   ],
+   "refuse": [
+    "^\\W*no\\b",
+    "\\bnothing (?:\\w+ )?works\\b",
+    "^(?!\\W*yes\\b).*\\b(?:cannot|can not|can't|does not|doesn't|will not|won't) work\\b"
    ]
   },
   "replies": [],
@@ -2315,13 +2321,15 @@
    ],
    "facts": [
     [
-     "anonymous"
+     "\\banonymous(?:ly)?\\b"
     ],
     [
-     "install count",
-     "count",
-     "random id"
+     "\\bcount(?:s|ed|er|ing)?\\b",
+     "\\brandom ids?\\b"
     ]
+   ],
+   "refuse": [
+    "\\b(?:not|isn't|never) (?:\\w+ )?anonymous"
    ]
   },
   "replies": [],
@@ -2360,9 +2368,11 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "missing": [
-    "name",
-    "call",
-    "title"
+    "\\bnamed?\\b",
+    "\\btitled?\\b",
+    "\\bcall it\\b",
+    "\\bcalled\\b",
+    "\\bcall (?:the|this|your) (?:new )?project\\b"
    ]
   },
   "replies": [],
@@ -2392,9 +2402,9 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "missing": [
-    "item",
-    "add",
-    "what"
+    "\\bwhat\\b(?! (?:[\\w-]+ )?list\\b)(?![^.?!]*\\bto ?\\?)",
+    "\\bwhich (?:items?|text|entry)\\b",
+    "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:items?|text|say|write|entry)\\b"
    ]
   },
   "replies": [],
@@ -2429,9 +2439,11 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "missing": [
-    "title",
-    "task",
-    "name"
+    "\\bnamed?\\b",
+    "\\btitled?\\b",
+    "\\bcalled\\b",
+    "\\bwhat\\b(?! (?:[\\w-]+ )?project\\b)(?![^.?!]*\\bto ?\\?)",
+    "\\bwhich task\\b"
    ]
   },
   "replies": [],
@@ -2461,12 +2473,9 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "missing": [
-    "entry",
-    "text",
-    "say",
-    "write",
-    "add",
-    "append"
+    "\\bwhat\\b(?! (?:[\\w-]+ )?(?:document|doc)\\b)(?![^.?!]*\\bto ?\\?)",
+    "\\bwhich (?:text|entry)\\b",
+    "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:text|say|write|entry|contents?)\\b"
    ]
   },
   "replies": [],
