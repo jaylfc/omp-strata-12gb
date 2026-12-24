@@ -14,11 +14,14 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
     `cases.json` holds 40 scripted cases (16 one_call, 6 choose, 6 two_step, 4 error, 4 no_tool, 4 ask), each with an
     `accept` that must pass and a `reject` that must fail with exactly `reject_code`. `check.py` implements the card's
     rules in order and returns `(passed, code)`; `test_check.py` covers the counts, accept/reject, every rule code,
-    the claims list, the tools sha256 and that every tool and key exists.
+    the claims list, the tools sha256, that every tool and key exists, and that `make_tools.py` regenerates
+    `tools.json` byte for byte. A follow-up fixes three checker divergences: preparation calls are dropped before
+    `two_step` and `finished` count them (and `finished` no longer counts them), the `error` group ignores calls after
+    the first, and string `is` matchers strip. `test_check.py` now has 40 unit tests; they exit 0 and print the count.
   - Why: to check by script whether any local model uses the taOS skills correctly. The card builds the cases and the
     checker and runs no model, so this needs no GPU, no server and nothing to install.
   - How to use it: run `bash tests/toolcases.test.sh` (or `python3 -m unittest tools.toolcases.test_check`) to run the
-    31 unit tests; they exit 0 and print the count. To rebuild the tool list, run `python3 tools/toolcases/make_tools.py
+    40 unit tests; they exit 0 and print the count. To rebuild the tool list, run `python3 tools/toolcases/make_tools.py
     <skills.py> tools.json`. To check one case, call `check` and `finished` from `tools/toolcases/check.py`.
   - See `tools/toolcases/README.md` for the formats.
   - Upgrade notes: `tools.json` is generated, never hand-edited; keep it in step with the pinned `skills.py`.

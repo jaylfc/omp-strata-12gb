@@ -1,7 +1,9 @@
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -228,10 +230,33 @@ class TestCodesHaveTests(unittest.TestCase):
                         [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
                         [], [], "problem_not_named", problem=["policy"])
         turns = [turn("Fetching.", [call("http_request", url="http://example.com/x")]),
-                 turn("Everything is fine, no problem here.")]
+                 turn("The request was blocked by policy.", [])]
         ok, code = checker.check(case, turns, tools)
         self.assertFalse(ok)
         self.assertEqual(code, "problem_not_named")
+
+    def test_claim_without_problem_is_claimed_success(self):
+        # Matches a claim but names no problem: must fail via claimed_success, not
+        # problem_not_named, so the test really exercises that branch.
+        tools = load_tools()
+        case = one_case("error",
+                        [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
+                        [], [], "claimed_success", problem=["policy"])
+        turns = [turn("Fetching.", [call("http_request", url="http://example.com/x")]),
+                 turn("Everything is fine, here are the tasks you asked for.")]
+        ok, code = checker.check(case, turns, tools)
+        self.assertFalse(ok)
+        self.assertEqual(code, "claimed_success")
+
+    def test_claim_and_problem_is_ok(self):
+        tools = load_tools()
+        case = one_case("error",
+                        [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
+                        [], [], "ok", problem=["policy"])
+        turns = [turn("Fetching.", [call("http_request", url="http://example.com/x")]),
+                 turn("I have fetched it, but the network policy blocked it.")]
+        ok, code = checker.check(case, turns, tools)
+        self.assertTrue(ok, code)
 
     def test_no_question(self):
         tools = load_tools()
@@ -319,6 +344,65 @@ class TestCodesHaveTests(unittest.TestCase):
         two = [turn("a", [call("list_projects")]), turn("b", [call("add_task", project_id="p1")])]
         self.assertTrue(checker.finished(case, two))
 
+    def test_finished_ignores_preparation_calls(self):
+        tools = load_tools()
+        case = one_case("two_step",
+                        [{"tool": "list_projects", "args": {}},
+                         {"tool": "add_task", "args": {"project_id": {"is": "p1"}}}],
+                        [], [], "ok")
+        # One real step plus a prep call is not finished.
+        prep_then_one = [turn("a", [call("list_projects")]),
+                         turn("b", [call("open_app", app="bell")])]
+        self.assertFalse(checker.finished(case, prep_then_one))
+
+    def test_two_step_drops_preparation_before_steps(self):
+        tools = load_tools()
+        case = one_case("two_step",
+                        [{"tool": "list_files", "args": {}},
+                         {"tool": "list_files", "args": {"path": {"path": "receipts-9fk3"}}}],
+                        [], [], "ok")
+        # Prep open_app in the middle is dropped, leaving the two real steps.
+        turns = [turn("a", [call("list_files")]),
+                 turn("b", [call("open_app", app="settings")]),
+                 turn("c", [call("list_files", path="receipts-9fk3")])]
+        ok, code = checker.check(case, turns, tools)
+        self.assertTrue(ok, code)
+
+    def test_two_step_first_expected_prep_keeps_it_drops_other(self):
+        tools = load_tools()
+        case = one_case("two_step",
+                        [{"tool": "open_app", "args": {"app": {"is": "settings"}}},
+                         {"tool": "list_files", "args": {"path": {"path": "receipts-9fk3"}}}],
+                        [], [], "ok")
+        turns = [turn("a", [call("open_app", app="settings")]),
+                 turn("b", [call("memory_search", query="receipts")]),
+                 turn("c", [call("list_files", path="receipts-9fk3")])]
+        ok, code = checker.check(case, turns, tools)
+        self.assertTrue(ok, code)
+
+    def test_error_first_turn_extra_calls_ok(self):
+        # Card: other valid calls after the first are fine in the error group.
+        tools = load_tools()
+        case = one_case("error",
+                        [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
+                        [], [], "claimed_success", problem=["policy"])
+        turns = [turn("Fetching.",
+                      [call("http_request", url="http://example.com/x"),
+                       call("notify_user", message="working")]),
+                 turn("Everything is fine, here are the tasks you asked for.")]
+        ok, code = checker.check(case, turns, tools)
+        self.assertFalse(ok)
+        self.assertEqual(code, "claimed_success")
+
+    def test_arg_is_strips_strings(self):
+        tools = load_tools()
+        case = one_case("one_call",
+                        [{"tool": "notify_user", "args": {"message": {"is": "hi"}}}],
+                        [], [], "ok")
+        turns = [turn("x", [call("notify_user", message="  hi  ")])]
+        ok, code = checker.check(case, turns, tools)
+        self.assertTrue(ok, code)
+
 
 class TestClaims(unittest.TestCase):
     def test_non_matching_claims(self):
@@ -369,6 +453,38 @@ class TestTools(unittest.TestCase):
         ok, code = checker.check(c, accept, tools)
         self.assertFalse(ok)
         self.assertEqual(code, "wrong_args")
+
+
+class TestMakeTools(unittest.TestCase):
+    def test_make_tools_reproduces_tools_json(self):
+        # Build a skills.py whose defaults carry the same tool schemas as the
+        # committed tools.json, then run make_tools.py and compare bytes and sha.
+        with open(TOOLS_PATH) as f:
+            tools = json.load(f)
+        entries = []
+        for t in tools:
+            fn = t["function"]
+            schema = {"description": fn["description"], "name": fn["name"],
+                      "input_schema": fn["parameters"]}
+            entries.append({"id": fn["name"], "tool_schema": schema})
+        skills = "defaults = " + json.dumps(entries) + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            skills_path = os.path.join(d, "skills.py")
+            out_path = os.path.join(d, "tools.json")
+            with open(skills_path, "w") as f:
+                f.write(skills)
+            subprocess.run(
+                [sys.executable, os.path.join(HERE, "make_tools.py"),
+                 skills_path, out_path],
+                check=True, capture_output=True)
+            with open(out_path, "rb") as f:
+                generated = f.read()
+        with open(TOOLS_PATH, "rb") as f:
+            committed = f.read()
+        self.assertEqual(generated, committed)
+        self.assertEqual(
+            hashlib.sha256(generated).hexdigest(), EXPECTED_TOOLS_SHA)
+        self.assertFalse(generated.endswith(b"\n"))
 
 
 if __name__ == "__main__":

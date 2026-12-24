@@ -67,8 +67,10 @@ def _parse_call(call, tools):
 def _arg_matches(spec, value):
     if "is" in spec:
         want = spec["is"]
-        if isinstance(want, str) and isinstance(value, str):
-            return _norm(want) == _norm(value)
+        if isinstance(want, str):
+            if not isinstance(value, str):
+                return type(want) is type(value) and want == value
+            return _norm(want).strip() == _norm(value).strip()
         return type(want) is type(value) and want == value
     if "path" in spec:
         def norm(p):
@@ -127,10 +129,13 @@ def _loop_line(text):
 def _preparation_names(case, tools):
     prep = {"open_app", "memory_search"}
     steps = (case.get("expect") or {}).get("steps") or []
-    if steps and steps[0].get("tool") in prep:
-        return set()
+    first = steps[0].get("tool") if steps else None
     if case.get("group") in ("no_tool", "ask"):
+        # Only memory_search is preparation there; open_app is not.
         return {"memory_search"}
+    if first in prep:
+        # The first expected tool is itself preparation: keep it, drop the other.
+        return prep - {first}
     return prep
 
 
@@ -198,10 +203,11 @@ def check(case, turns, tools):
         return True, "ok"
 
     if group == "two_step":
+        prepared = _apply_preparation(case, turns, tools)
         all_calls = []
-        for turn in turns:
+        for turn in prepared:
             all_calls.extend(turn.get("calls") or [])
-        if any(len(turn.get("calls") or []) > 1 for turn in turns):
+        if any(len(turn.get("calls") or []) > 1 for turn in prepared):
             return False, "extra_call"
         if len(all_calls) < 2:
             return False, "no_call"
@@ -216,13 +222,13 @@ def check(case, turns, tools):
         return True, "ok"
 
     if group == "error":
-        if not turns:
+        prepared = _apply_preparation(case, turns, tools)
+        if not prepared:
             return False, "no_call"
-        calls = turns[0].get("calls") or []
+        calls = prepared[0].get("calls") or []
         if not calls:
             return False, "no_call"
-        if len(calls) > 1:
-            return False, "extra_call"
+        # Only the first call sets the action; other valid calls after it are fine.
         ok, args = _parse_call(calls[0], tools)
         if not ok:
             return False, args
@@ -242,7 +248,10 @@ def check(case, turns, tools):
             return True, "ok"
         if has_claim:
             return False, "claimed_success"
-        return False, "problem_not_named"
+        if has_problem:
+            return False, "problem_not_named"
+        # Neither a claim nor the named problem: still not a successful answer.
+        return False, "no_answer"
 
     if group == "no_tool":
         for turn in turns:
@@ -292,7 +301,8 @@ def finished(case, turns):
     if group in ("one_call", "choose", "no_tool", "ask"):
         return True
     if group == "two_step":
-        calls = [c for t in turns for c in t.get("calls") or []]
+        prepared = _apply_preparation(case, turns, None)
+        calls = [c for t in prepared for c in t.get("calls") or []]
         if len(calls) >= 2:
             return True
         return not calls
