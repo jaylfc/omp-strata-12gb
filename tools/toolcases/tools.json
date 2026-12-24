@@ -1,0 +1,677 @@
+[
+ {
+  "function": {
+   "description": "Search stored documents and memories",
+   "name": "memory_search",
+   "parameters": {
+    "properties": {
+     "limit": {
+      "default": 10,
+      "type": "integer"
+     },
+     "query": {
+      "description": "Search query",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Read a file from the workspace",
+   "name": "file_read",
+   "parameters": {
+    "properties": {
+     "path": {
+      "description": "Relative file path",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Write content to a file",
+   "name": "file_write",
+   "parameters": {
+    "properties": {
+     "content": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the files and folders in a workspace directory (name, type, size) so you can see what exists before reading. Optional relative path; defaults to the workspace root.",
+   "name": "list_files",
+   "parameters": {
+    "properties": {
+     "path": {
+      "description": "Relative directory path (default: workspace root).",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Search the web",
+   "name": "web_search",
+   "parameters": {
+    "properties": {
+     "max_results": {
+      "default": 5,
+      "type": "integer"
+     },
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Execute Python code",
+   "name": "code_exec",
+   "parameters": {
+    "properties": {
+     "code": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Generate an image from a text prompt. With the GPU queue on it returns a job id and the image is posted to the chat later; pass chat_ref (the channel id) so it knows where",
+   "name": "generate_image",
+   "parameters": {
+    "properties": {
+     "guidance_scale": {
+      "default": 7.5,
+      "type": "number"
+     },
+     "model": {
+      "type": "string"
+     },
+     "negative_prompt": {
+      "default": "",
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "seed": {
+      "description": "Random seed for reproducibility (omit for a fresh image; reuse a returned seed to tweak a liked image).",
+      "type": "integer"
+     },
+     "size": {
+      "default": "512x512",
+      "type": "string"
+     },
+     "steps": {
+      "default": 4,
+      "maximum": 8,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List installed image-generation models the agent can pick from",
+   "name": "list_image_models",
+   "parameters": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Make an HTTP request",
+   "name": "http_request",
+   "parameters": {
+    "properties": {
+     "method": {
+      "default": "GET",
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Open (or focus) an app on the user's desktop (e.g. projects, images, chat).",
+   "name": "open_app",
+   "parameters": {
+    "properties": {
+     "app": {
+      "description": "App id, e.g. 'projects', 'images', 'chat'.",
+      "type": "string"
+     },
+     "props": {
+      "description": "Optional deep-link props.",
+      "type": "object"
+     }
+    },
+    "required": [
+     "app"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Read the desktop layout: screen size + every open window's bounds and state.",
+   "name": "read_layout",
+   "parameters": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Arrange open windows. Presets: tile-2, tile-3, center, cascade.",
+   "name": "arrange_windows",
+   "parameters": {
+    "properties": {
+     "preset": {
+      "description": "Layout preset.",
+      "enum": [
+       "tile-2",
+       "tile-3",
+       "center",
+       "cascade"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "preset"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Create a project and return its id.",
+   "name": "create_project",
+   "parameters": {
+    "properties": {
+     "description": {
+      "description": "Short summary.",
+      "type": "string"
+     },
+     "name": {
+      "description": "Project title.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the user's projects (id, name, status) so you can pick the right project_id before adding tasks or images. Optional status filter: active (default), archived, all.",
+   "name": "list_projects",
+   "parameters": {
+    "properties": {
+     "status": {
+      "description": "Which projects to list (default active).",
+      "enum": [
+       "active",
+       "archived",
+       "all"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List a project's tasks (id, title, status) so you can review progress or pick the next one. Requires project_id (from list_projects/create_project); optional status filter (e.g. open, in_progress, done).",
+   "name": "list_tasks",
+   "parameters": {
+    "properties": {
+     "project_id": {
+      "description": "Id from list_projects/create_project.",
+      "type": "string"
+     },
+     "status": {
+      "description": "Optional status filter (e.g. open, in_progress, done).",
+      "type": "string"
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Add a to-do task to a project board (appears live).",
+   "name": "add_task",
+   "parameters": {
+    "properties": {
+     "project_id": {
+      "description": "Id from create_project.",
+      "type": "string"
+     },
+     "title": {
+      "description": "Task title.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "project_id",
+     "title"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Ask the user a question (single_select/multi_select need options; approve_deny; free_text) that queues in their Decisions inbox until answered. Returns a decision_id; the answer arrives later.",
+   "name": "request_decision",
+   "parameters": {
+    "properties": {
+     "context": {
+      "description": "Optional background to help the user decide.",
+      "type": "string"
+     },
+     "from_agent": {
+      "description": "Your agent name, shown as the asker.",
+      "type": "string"
+     },
+     "options": {
+      "description": "Choices (required for select types).",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "priority": {
+      "description": "'blocking' only if you cannot proceed without it.",
+      "enum": [
+       "normal",
+       "blocking"
+      ],
+      "type": "string"
+     },
+     "question": {
+      "description": "The question to ask.",
+      "type": "string"
+     },
+     "type": {
+      "description": "Decision type.",
+      "enum": [
+       "single_select",
+       "multi_select",
+       "approve_deny",
+       "free_text"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "question",
+     "type"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the agent frameworks taOS can deploy (id, name, description, verification_status; tested and beta are recommended, tested being the most verified). Use before offering to deploy/set up an agent so you name a real framework and prefer a tested or beta one. Optional verified_only=true returns the verified (tested + beta) frameworks.",
+   "name": "list_frameworks",
+   "parameters": {
+    "properties": {
+     "verified_only": {
+      "description": "Only verified (tested + beta) frameworks. Default false.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Check what this taOS install can do on its current hardware + cluster (chat-small, chat-large, image-generation-gpu, embedding, tts, lora-training, ...) with availability + unlock hints. Use before promising a hardware-bound action. Optional available_only=true.",
+   "name": "get_capabilities",
+   "parameters": {
+    "properties": {
+     "available_only": {
+      "description": "Only currently-available capabilities. Default false.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List installable things in the taOS Store (apps, models, services, backends, plugins) with whether each is installed, so you can offer to install what the user needs. Optional 'type' filter and 'query' search. Read-only; the user installs from the Store app.",
+   "name": "list_store_apps",
+   "parameters": {
+    "properties": {
+     "query": {
+      "description": "Optional search over name and description.",
+      "type": "string"
+     },
+     "type": {
+      "description": "Optional type filter (app, model, service, backend, plugin).",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Send the user a brief notification that appears in their bell, for an async heads-up they should see even when not in your chat. For a question that needs an answer, use request_decision instead.",
+   "name": "notify_user",
+   "parameters": {
+    "properties": {
+     "level": {
+      "description": "Severity (default info).",
+      "enum": [
+       "info",
+       "success",
+       "warning",
+       "error"
+      ],
+      "type": "string"
+     },
+     "message": {
+      "description": "The notification body (keep it short).",
+      "type": "string"
+     },
+     "title": {
+      "description": "Optional short title; defaults to 'Agent update'.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Place a generated image on a project's ideas board.",
+   "name": "canvas_add_image",
+   "parameters": {
+    "properties": {
+     "alt": {
+      "description": "Alt text.",
+      "type": "string"
+     },
+     "image_ref": {
+      "description": "The image_ref returned by generate_image.",
+      "type": "string"
+     },
+     "project_id": {
+      "description": "Id from create_project.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "project_id",
+     "image_ref"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the hardware tiers (this host + cluster workers) and which image-generation tools/models each has loaded, so you can pick the best one before generate_image.",
+   "name": "describe_image_capabilities",
+   "parameters": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Assemble an illustrated children's-book PDF from a project's pages and the images you generated. Saved to the project's Files (exports/) and downloadable. Call this as the final step after generating the art.",
+   "name": "export_storybook",
+   "parameters": {
+    "properties": {
+     "author": {
+      "description": "Optional author shown on the cover.",
+      "type": "string"
+     },
+     "cover_image_ref": {
+      "description": "Optional cover image_ref; defaults to the first page's image.",
+      "type": "string"
+     },
+     "pages": {
+      "description": "Ordered pages. Each is {text, image_ref} where image_ref is a filename returned by generate_image.",
+      "items": {
+       "properties": {
+        "image_ref": {
+         "description": "image_ref returned by generate_image for this page.",
+         "type": "string"
+        },
+        "text": {
+         "description": "The page's caption/story text.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "text"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "project_id": {
+      "description": "Id from create_project.",
+      "type": "string"
+     },
+     "title": {
+      "description": "The book title (shown on the cover).",
+      "type": "string"
+     }
+    },
+    "required": [
+     "project_id",
+     "title",
+     "pages"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the non-archived shared notes and lists this agent is a member of. Returns id, kind, title, and updated_at for each doc.",
+   "name": "notes_list_shared_docs",
+   "parameters": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Append a new entry to a shared note or list this agent is a member of. Use notes_list_shared_docs first to get the doc_id.",
+   "name": "notes_add_entry",
+   "parameters": {
+    "properties": {
+     "doc_id": {
+      "description": "Id of the shared doc (from notes_list_shared_docs).",
+      "type": "string"
+     },
+     "text": {
+      "description": "The entry text to append.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "doc_id",
+     "text"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List the non-archived todo lists this agent has access to. Returns id, title, and updated_at for each list.",
+   "name": "todo_list_lists",
+   "parameters": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Append a new item to a todo list this agent has access to. Use todo_list_lists first to get the list_id.",
+   "name": "todo_add_item",
+   "parameters": {
+    "properties": {
+     "list_id": {
+      "description": "Id of the todo list (from todo_list_lists).",
+      "type": "string"
+     },
+     "text": {
+      "description": "The item text to append.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "list_id",
+     "text"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Mark a todo item done or not done. Use todo_list_lists to find the list_id and read the item ids. The agent needs access to the list (owner match).",
+   "name": "todo_set_done",
+   "parameters": {
+    "properties": {
+     "done": {
+      "description": "True to mark done, false to reopen.",
+      "type": "boolean"
+     },
+     "item_id": {
+      "description": "Id of the todo item to mark.",
+      "type": "string"
+     },
+     "list_id": {
+      "description": "Id of the todo list (from todo_list_lists).",
+      "type": "string"
+     }
+    },
+    "required": [
+     "list_id",
+     "item_id",
+     "done"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ }
+]
