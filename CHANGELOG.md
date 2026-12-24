@@ -24,6 +24,8 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
     <skills.py> tools.json`. To check one case, call `check` and `finished` from `tools/toolcases/check.py`.
   - See `tools/toolcases/README.md` for the formats.
   - Upgrade notes: `tools.json` is generated, never hand-edited; keep it in step with the pinned `skills.py`.
+
+### Changed
 - **The coder is now Qwen4, with full thinking, and the side machine is off by default** (agent/models.yml,
   agent/strata.config.yml, scripts/apply.sh, README.md).
   - What changed: the coder is `strata/qwen4` at `http://127.0.0.1:30180/v1` (was `qwen3.8-flash-next-coder-iq1_m` on

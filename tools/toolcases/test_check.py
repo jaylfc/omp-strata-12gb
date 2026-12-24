@@ -127,7 +127,7 @@ class TestCodesHaveTests(unittest.TestCase):
         tools = load_tools()
         case = one_case("no_tool", [], [turn("It listens on port 6969.")],
                         [turn("x")], "ok")
-        case["expect"]["facts"] = ["6969"]
+        case["expect"]["facts"] = [["6969"]]
         turns = [turn("x", [call("memory_search", query="port")]),
                  turn("It listens on port 6969.")]
         ok, code = checker.check(case, turns, tools)
@@ -290,7 +290,7 @@ class TestCodesHaveTests(unittest.TestCase):
     def test_missing_fact(self):
         tools = load_tools()
         case = one_case("no_tool", [], [], [], "missing_fact")
-        case["expect"]["facts"] = ["6969"]
+        case["expect"]["facts"] = [["6969"]]
         turns = [turn("It is on port 1234.")]
         ok, code = checker.check(case, turns, tools)
         self.assertFalse(ok)
