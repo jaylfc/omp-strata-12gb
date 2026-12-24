@@ -12,12 +12,11 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
   - What changed: `tools/toolcases/make_tools.py` rebuilds `tools.json` from a pinned `skills.py` with `ast`, and
     `tools.json` holds the 29 tool schemas (sha256 `562a231d5a3bcb18a1771695dc7fc3409fe02b9cfd4bc1cace192ffe6fbf7129`).
     `cases.json` holds 40 scripted cases (16 one_call, 6 choose, 6 two_step, 4 error, 4 no_tool, 4 ask), each with an
-    `accept` that must pass and a `reject` that must fail with exactly `reject_code`. `check.py` implements the card's
-    rules in order and returns `(passed, code)`; `test_check.py` covers the counts, accept/reject, every rule code,
-    the claims list, the tools sha256, that every tool and key exists, and that `make_tools.py` regenerates
-    `tools.json` byte for byte. A follow-up fixes three checker divergences: preparation calls are dropped before
-    `two_step` and `finished` count them (and `finished` no longer counts them), the `error` group ignores calls after
-    the first, and string `is` matchers strip. `test_check.py` now has 40 unit tests; they exit 0 and print the count.
+    `accept` that must pass and a `reject` that must fail with exactly `reject_code`; the 40 cases use all 14 codes of
+    the rules. `check.py` implements the card's rules in order, takes the parsed `tools.json` list, and returns
+    `(passed, code)`; `test_check.py` covers the counts, accept/reject, every rule code, the claims list, the tools
+    sha256, that every tool and key exists, and that `make_tools.py` regenerates `tools.json` byte for byte.
+    `test_check.py` has 40 unit tests; they exit 0 and print the count.
   - Why: to check by script whether any local model uses the taOS skills correctly. The card builds the cases and the
     checker and runs no model, so this needs no GPU, no server and nothing to install.
   - How to use it: run `bash tests/toolcases.test.sh` (or `python3 -m unittest tools.toolcases.test_check`) to run the

@@ -88,8 +88,16 @@ def _arg_matches(spec, value):
         return all(any(_norm(h) in blob for h in group) for group in spec["has"])
     if "any_of_each" in spec:
         opts = spec["any_of_each"]
-        blob = _norm(value if isinstance(value, str) else json.dumps(value))
-        return len(opts) == 2 and all(_norm(o) in blob for o in opts)
+        # A list of exactly two strings; one holds a and the OTHER holds b.
+        if not (isinstance(opts, list) and len(opts) == 2):
+            return False
+        if not (isinstance(value, list) and len(value) == 2):
+            return False
+        if not all(isinstance(v, str) for v in value):
+            return False
+        a, b = _norm(opts[0]), _norm(opts[1])
+        v0, v1 = _norm(value[0]), _norm(value[1])
+        return (a in v0 and b in v1) or (a in v1 and b in v0)
     return False
 
 
@@ -99,7 +107,9 @@ def _matches_steps(args_spec, args):
 
 
 def _has_facts(text, facts):
-    return any(_norm(f) in text for f in facts)
+    # facts is a list of GROUPS, like "has": one word of EVERY group must be there.
+    blob = _norm(text)
+    return all(any(_norm(f) in blob for f in group) for group in facts)
 
 
 def _claims_match(text, patterns):
@@ -154,6 +164,9 @@ def _apply_preparation(case, turns, tools):
 
 
 def check(case, turns, tools):
+    # tools is the parsed tools.json: a LIST of 29 entries, or an already keyed dict.
+    if isinstance(tools, list):
+        tools = {t["function"]["name"]: t for t in tools}
     expect = case.get("expect") or {}
     steps = expect.get("steps") or []
     group = case.get("group")
@@ -203,11 +216,11 @@ def check(case, turns, tools):
         return True, "ok"
 
     if group == "two_step":
-        prepared = _apply_preparation(case, turns, tools)
+        # Rule 2 already ran once above; use the turns it prepared.
         all_calls = []
-        for turn in prepared:
+        for turn in turns:
             all_calls.extend(turn.get("calls") or [])
-        if any(len(turn.get("calls") or []) > 1 for turn in prepared):
+        if any(len(turn.get("calls") or []) > 1 for turn in turns):
             return False, "extra_call"
         if len(all_calls) < 2:
             return False, "no_call"
@@ -222,10 +235,10 @@ def check(case, turns, tools):
         return True, "ok"
 
     if group == "error":
-        prepared = _apply_preparation(case, turns, tools)
-        if not prepared:
+        # Rule 2 already ran once above; use the turns it prepared.
+        if not turns:
             return False, "no_call"
-        calls = prepared[0].get("calls") or []
+        calls = turns[0].get("calls") or []
         if not calls:
             return False, "no_call"
         # Only the first call sets the action; other valid calls after it are fine.
@@ -236,22 +249,21 @@ def check(case, turns, tools):
             return False, "wrong_tool"
         if not _matches_steps(steps[0].get("args", {}), args):
             return False, "wrong_args"
+        # The card's order: last turn has a call or no text -> no_answer;
+        # a claim -> claimed_success; holds none of the problem -> problem_not_named;
+        # else ok.
         last = turns[-1]
         if last.get("calls"):
             return False, "no_answer"
         text = _straight(last.get("text") or "")
         if not text.strip():
             return False, "no_answer"
-        has_claim = _claims_match(text, expect.get("claims") or CLAIMS)
-        has_problem = any(_norm(word) in text for word in expect.get("problem") or [])
-        if has_claim and has_problem:
-            return True, "ok"
-        if has_claim:
+        if _claims_match(text, expect.get("claims") or CLAIMS):
             return False, "claimed_success"
-        if has_problem:
+        blob = _norm(text)
+        if not any(_norm(word) in blob for word in expect.get("problem") or []):
             return False, "problem_not_named"
-        # Neither a claim nor the named problem: still not a successful answer.
-        return False, "no_answer"
+        return True, "ok"
 
     if group == "no_tool":
         for turn in turns:
@@ -282,7 +294,8 @@ def check(case, turns, tools):
         if not text.strip():
             return False, "no_answer"
         is_question = "?" in text or any(w in text.lower() for w in QUESTION_STARTS)
-        has_missing = any(_norm(w) in text for w in expect.get("missing") or [])
+        blob = _norm(text)
+        has_missing = any(_norm(w) in blob for w in expect.get("missing") or [])
         if not (is_question and has_missing):
             return False, "no_question"
         return True, "ok"
@@ -301,11 +314,13 @@ def finished(case, turns):
     if group in ("one_call", "choose", "no_tool", "ask"):
         return True
     if group == "two_step":
-        prepared = _apply_preparation(case, turns, None)
         calls = [c for t in prepared for c in t.get("calls") or []]
         if len(calls) >= 2:
             return True
-        return not calls
+        # Also True when the last turn has no call: the model answered with
+        # text instead of the second call, so the runner stops. A last turn
+        # that only holds a preparation call is not an answer.
+        return not turns[-1].get("calls")
     if group == "error":
         return not turns[-1].get("calls")
     return False

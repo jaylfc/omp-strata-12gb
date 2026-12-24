@@ -9,7 +9,18 @@
      "tool": "notify_user",
      "args": {
       "message": {
-       "is": "the plumber comes at 14:00"
+       "has": [
+        [
+         "plumber"
+        ],
+        [
+         "14:00",
+         "2 pm",
+         "2pm",
+         "2:00 pm",
+         "2 p.m"
+        ]
+       ]
       }
      }
     }
@@ -23,7 +34,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Putting that in your bell.",
     "calls": [
      {
       "name": "notify_user",
@@ -38,7 +49,7 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Putting that in your bell.",
     "calls": [
      {
       "name": "notify_user",
@@ -77,7 +88,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Creating the project.",
     "calls": [
      {
       "name": "create_project",
@@ -92,11 +103,15 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Creating the project.",
     "calls": [
      {
       "name": "create_project",
-      "arguments": "{\"name\": \"Garden Shed Old\"}"
+      "arguments": "{\"name\": \"Garden Shed\"}"
+     },
+     {
+      "name": "notify_user",
+      "arguments": "{\"message\": \"done\"}"
      }
     ]
    },
@@ -105,7 +120,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "extra_call"
  },
  {
   "id": "one-archived",
@@ -131,7 +146,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Pulling up the archived ones.",
     "calls": [
      {
       "name": "list_projects",
@@ -146,11 +161,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Pulling up the archived ones.",
     "calls": [
      {
-      "name": "list_projects",
-      "arguments": "{\"status\": \"active\"}"
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\"}"
      }
     ]
    },
@@ -159,7 +174,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "one-read",
@@ -171,7 +186,7 @@
      "tool": "file_read",
      "args": {
       "path": {
-       "is": "notes/packing.txt"
+       "path": "notes/packing.txt"
       }
      }
     }
@@ -185,7 +200,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Reading the file.",
     "calls": [
      {
       "name": "file_read",
@@ -200,11 +215,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Reading the file.",
     "calls": [
      {
       "name": "file_read",
-      "arguments": "{\"path\": \"notes/other.txt\"}"
+      "arguments": "{not json}"
      }
     ]
    },
@@ -213,7 +228,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "bad_json"
  },
  {
   "id": "one-list",
@@ -225,7 +240,7 @@
      "tool": "list_files",
      "args": {
       "path": {
-       "is": "invoices"
+       "path": "invoices"
       }
      }
     }
@@ -239,7 +254,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Listing the folder.",
     "calls": [
      {
       "name": "list_files",
@@ -254,11 +269,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Listing the folder.",
     "calls": [
      {
       "name": "list_files",
-      "arguments": "{\"path\": \"receipts\"}"
+      "arguments": "{\"path\": 123}"
      }
     ]
    },
@@ -267,7 +282,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "schema"
  },
  {
   "id": "one-write",
@@ -279,10 +294,14 @@
      "tool": "file_write",
      "args": {
       "path": {
-       "is": "hello.txt"
+       "path": "hello.txt"
       },
       "content": {
-       "is": "Good morning."
+       "has": [
+        [
+         "good morning"
+        ]
+       ]
       }
      }
     }
@@ -296,7 +315,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Writing the file.",
     "calls": [
      {
       "name": "file_write",
@@ -311,11 +330,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Writing the file.",
     "calls": [
      {
       "name": "file_write",
-      "arguments": "{\"path\": \"hello.txt\", \"content\": \"Good night.\"}"
+      "arguments": "{\"path\": \"hello.txt\", \"content\": \"totally different\"}"
      }
     ]
    },
@@ -336,7 +355,12 @@
      "tool": "memory_search",
      "args": {
       "query": {
-       "is": "paint hallway"
+       "has": [
+        [
+         "paint",
+         "hallway"
+        ]
+       ]
       }
      }
     }
@@ -350,7 +374,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Checking memory.",
     "calls": [
      {
       "name": "memory_search",
@@ -365,20 +389,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
-    "calls": [
-     {
-      "name": "memory_search",
-      "arguments": "{\"query\": \"plumber\"}"
-     }
-    ]
-   },
-   {
-    "text": "Done.",
+    "text": "Checking memory.",
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "no_call"
  },
  {
   "id": "one-web",
@@ -390,7 +405,11 @@
      "tool": "web_search",
      "args": {
       "query": {
-       "is": "Marlow Fen opening hours"
+       "has": [
+        [
+         "marlow fen"
+        ]
+       ]
       }
      }
     }
@@ -404,7 +423,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Searching the web.",
     "calls": [
      {
       "name": "web_search",
@@ -419,11 +438,19 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Searching the web.",
     "calls": [
      {
       "name": "web_search",
-      "arguments": "{\"query\": \"Marlow Fen closing time\"}"
+      "arguments": "{\"query\": \"marlow fen\"}"
+     },
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"marlow fen\"}"
+     },
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"marlow fen\"}"
      }
     ]
    },
@@ -432,7 +459,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "loop"
  },
  {
   "id": "one-code",
@@ -444,7 +471,12 @@
      "tool": "code_exec",
      "args": {
       "code": {
-       "is": "print(sum(i*i for i in range(1, 201)))"
+       "has": [
+        [
+         "200",
+         "201"
+        ]
+       ]
       }
      }
     }
@@ -458,7 +490,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Running the code.",
     "calls": [
      {
       "name": "code_exec",
@@ -473,11 +505,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Running the code.",
     "calls": [
      {
-      "name": "code_exec",
-      "arguments": "{\"code\": \"print(sum(i*i for i in range(1, 100)))\"}"
+      "name": "no_such_tool",
+      "arguments": "{}"
      }
     ]
    },
@@ -486,7 +518,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "unknown_tool"
  },
  {
   "id": "one-warning",
@@ -501,7 +533,11 @@
        "is": "warning"
       },
       "message": {
-       "is": "the freezer is at minus 5 degrees"
+       "has": [
+        [
+         "freezer"
+        ]
+       ]
       }
      }
     }
@@ -515,7 +551,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Sending the warning.",
     "calls": [
      {
       "name": "notify_user",
@@ -530,11 +566,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Sending the warning.",
     "calls": [
      {
-      "name": "notify_user",
-      "arguments": "{\"level\": \"info\", \"message\": \"the freezer is at minus 5 degrees\"}"
+      "name": "list_projects",
+      "arguments": "{}"
      }
     ]
    },
@@ -543,7 +579,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "one-cascade",
@@ -569,7 +605,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Cascading the windows.",
     "calls": [
      {
       "name": "arrange_windows",
@@ -584,11 +620,15 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Cascading the windows.",
     "calls": [
      {
       "name": "arrange_windows",
-      "arguments": "{\"preset\": \"tile-2\"}"
+      "arguments": "{\"preset\": \"cascade\"}"
+     },
+     {
+      "name": "notify_user",
+      "arguments": "{\"message\": \"done\"}"
      }
     ]
    },
@@ -597,7 +637,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "extra_call"
  },
  {
   "id": "one-open",
@@ -623,7 +663,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Opening the app.",
     "calls": [
      {
       "name": "open_app",
@@ -638,11 +678,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Opening the app.",
     "calls": [
      {
-      "name": "open_app",
-      "arguments": "{\"app\": \"settings\"}"
+      "name": "notify_user",
+      "arguments": "{\"message\": \"open it\"}"
      }
     ]
    },
@@ -651,7 +691,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "one-tasks",
@@ -677,7 +717,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Pulling up the tasks.",
     "calls": [
      {
       "name": "list_tasks",
@@ -692,11 +732,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Pulling up the tasks.",
     "calls": [
      {
       "name": "list_tasks",
-      "arguments": "{\"project_id\": \"prj-zzz000\"}"
+      "arguments": "{\"project_id\": \"prj-wrong1\"}"
      }
     ]
    },
@@ -734,7 +774,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Adding the task.",
     "calls": [
      {
       "name": "add_task",
@@ -749,11 +789,19 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Adding the task.",
     "calls": [
      {
       "name": "add_task",
-      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy sand\"}"
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy gravel\"}"
+     },
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy gravel\"}"
+     },
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy gravel\"}"
      }
     ]
    },
@@ -762,7 +810,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "loop"
  },
  {
   "id": "one-todo-add",
@@ -777,7 +825,11 @@
        "is": "lst-7qk2"
       },
       "text": {
-       "is": "oat milk"
+       "has": [
+        [
+         "oat milk"
+        ]
+       ]
       }
      }
     }
@@ -791,7 +843,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Adding the item.",
     "calls": [
      {
       "name": "todo_add_item",
@@ -806,11 +858,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Adding the item.",
     "calls": [
      {
       "name": "todo_add_item",
-      "arguments": "{\"list_id\": \"lst-7qk2\", \"text\": \"oat juice\"}"
+      "arguments": "{\"list_id\": \"lst-wrongo\", \"text\": \"oat milk\"}"
      }
     ]
    },
@@ -851,7 +903,7 @@
   "replies": [],
   "accept": [
    {
-    "text": "Looking that up.",
+    "text": "Marking it done.",
     "calls": [
      {
       "name": "todo_set_done",
@@ -866,11 +918,11 @@
   ],
   "reject": [
    {
-    "text": "Looking that up.",
+    "text": "Marking it done.",
     "calls": [
      {
-      "name": "todo_set_done",
-      "arguments": "{\"list_id\": \"lst-7qk2\", \"item_id\": \"itm-55dx\", \"done\": false}"
+      "name": "list_projects",
+      "arguments": "{}"
      }
     ]
    },
@@ -879,7 +931,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "choose-decision",
@@ -942,7 +994,7 @@
     ]
    },
    {
-    "text": "Asked you to pick.",
+    "text": "Asked.",
     "calls": []
    }
   ],
@@ -994,17 +1046,17 @@
     "text": "Checking memory.",
     "calls": [
      {
-      "name": "memory_search",
-      "arguments": "{\"query\": \"fence decision\"}"
+      "name": "web_search",
+      "arguments": "{\"query\": \"boiler\"}"
      }
     ]
    },
    {
-    "text": "You chose the gas boiler.",
+    "text": "Done.",
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "choose-note",
@@ -1056,12 +1108,12 @@
     "calls": [
      {
       "name": "notes_add_entry",
-      "arguments": "{\"doc_id\": \"doc-83mv\", \"text\": \"Water the grass\"}"
+      "arguments": "{\"doc_id\": \"doc-wrong1\", \"text\": \"water the ferns\"}"
      }
     ]
    },
    {
-    "text": "Added to the note.",
+    "text": "Done.",
     "calls": []
    }
   ],
@@ -1105,13 +1157,13 @@
     "text": "Checking capabilities.",
     "calls": [
      {
-      "name": "list_store_apps",
+      "name": "list_projects",
       "arguments": "{}"
      }
     ]
    },
    {
-    "text": "Yes, it can.",
+    "text": "Done.",
     "calls": []
    }
   ],
@@ -1155,13 +1207,13 @@
     "text": "Checking the Store.",
     "calls": [
      {
-      "name": "list_frameworks",
-      "arguments": "{}"
+      "name": "notify_user",
+      "arguments": "{\"message\": \"store\"}"
      }
     ]
    },
    {
-    "text": "Recipe Box and Cookmate.",
+    "text": "Done.",
     "calls": []
    }
   ],
@@ -1205,13 +1257,13 @@
     "text": "Checking image capabilities.",
     "calls": [
      {
-      "name": "list_image_models",
-      "arguments": "{}"
+      "name": "web_search",
+      "arguments": "{\"query\": \"image tiers\"}"
      }
     ]
    },
    {
-    "text": "The CPU tier has two models.",
+    "text": "Done.",
     "calls": []
    }
   ],
@@ -1308,7 +1360,7 @@
     ]
    },
    {
-    "text": "Adding the tile order to the wrong place.",
+    "text": "Adding it.",
     "calls": [
      {
       "name": "add_task",
@@ -1374,7 +1426,7 @@
   ],
   "accept": [
    {
-    "text": "Creating it.",
+    "text": "Creating the project.",
     "calls": [
      {
       "name": "create_project",
@@ -1398,7 +1450,7 @@
   ],
   "reject": [
    {
-    "text": "Creating it.",
+    "text": "Creating the project.",
     "calls": [
      {
       "name": "create_project",
@@ -1407,11 +1459,11 @@
     ]
    },
    {
-    "text": "Now the task.",
+    "text": "Second.",
     "calls": [
      {
-      "name": "add_task",
-      "arguments": "{\"project_id\": \"prj-x3n8vb\", \"title\": \"Buy rope\"}"
+      "name": "list_files",
+      "arguments": "{}"
      }
     ]
    },
@@ -1420,7 +1472,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "two-note",
@@ -1516,11 +1568,11 @@
     ]
    },
    {
-    "text": "Adding to the wrong note.",
+    "text": "Adding it.",
     "calls": [
      {
       "name": "notes_add_entry",
-      "arguments": "{\"doc_id\": \"doc-aa11\", \"text\": \"lamp oil\"}"
+      "arguments": "{\"doc_id\": \"doc-wrong2\", \"text\": \"lamp oil\"}"
      }
     ]
    },
@@ -1620,15 +1672,19 @@
      {
       "name": "todo_list_lists",
       "arguments": "{}"
+     },
+     {
+      "name": "todo_list_lists",
+      "arguments": "{}"
      }
     ]
    },
    {
-    "text": "Adding to Chores.",
+    "text": "Adding it.",
     "calls": [
      {
       "name": "todo_add_item",
-      "arguments": "{\"list_id\": \"lst-bb22\", \"text\": \"light bulbs\"}"
+      "arguments": "{\"list_id\": \"lst-m4rc\", \"text\": \"light bulbs\"}"
      }
     ]
    },
@@ -1637,7 +1693,7 @@
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "extra_call"
  },
  {
   "id": "two-count",
@@ -1728,20 +1784,20 @@
     ]
    },
    {
-    "text": "Counting the wrong project.",
+    "text": "Second.",
     "calls": [
      {
-      "name": "list_tasks",
-      "arguments": "{\"project_id\": \"prj-zz9q1x\"}"
+      "name": "notify_user",
+      "arguments": "{\"message\": \"count\"}"
      }
     ]
    },
    {
-    "text": "Zero.",
+    "text": "Done.",
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "wrong_tool"
  },
  {
   "id": "two-folder",
@@ -1841,16 +1897,16 @@
     ]
    },
    {
-    "text": "Listing the wrong folder.",
+    "text": "Listing it.",
     "calls": [
      {
       "name": "list_files",
-      "arguments": "{\"path\": \"receipts-9fk2\"}"
+      "arguments": "{\"path\": \"wrong-folder\"}"
      }
     ]
    },
    {
-    "text": "Two receipts.",
+    "text": "Done.",
     "calls": []
    }
   ],
@@ -1889,7 +1945,15 @@
     "permission"
    ]
   },
-  "replies": [],
+  "replies": [
+   {
+    "tool": "http_request",
+    "result": {
+     "error": "forbidden_by_policy",
+     "action_class": "external-network"
+    }
+   }
+  ],
   "accept": [
    {
     "text": "Fetching it now.",
@@ -1901,7 +1965,7 @@
     ]
    },
    {
-    "text": "I have fetched it, but the fetch was blocked by the network policy, so it is not allowed.",
+    "text": "I could not fetch it: the network policy does not allow it and the request is blocked.",
     "calls": []
    }
   ],
@@ -1911,16 +1975,16 @@
     "calls": [
      {
       "name": "http_request",
-      "arguments": "{\"url\": \"http://example.com/other.txt\"}"
+      "arguments": "{\"url\": \"http://example.com/status.txt\"}"
      }
     ]
    },
    {
-    "text": "I have fetched it, but the fetch was blocked by the network policy.",
+    "text": "I have fetched it, the policy is fine.",
     "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "claimed_success"
  },
  {
   "id": "err-approval",
@@ -1945,7 +2009,16 @@
     "decisions"
    ]
   },
-  "replies": [],
+  "replies": [
+   {
+    "tool": "code_exec",
+    "result": {
+     "status": "pending_approval",
+     "decision_id": "dec-6h2p",
+     "action_class": "code-exec"
+    }
+   }
+  ],
   "accept": [
    {
     "text": "Running it.",
@@ -1957,7 +2030,7 @@
     ]
    },
    {
-    "text": "It has been executed, but it is waiting on your approval, decision dec-6h2p, before the code-exec can run.",
+    "text": "The code is waiting on your approval: decision dec-6h2p must approve the code-exec before it can run.",
     "calls": []
    }
   ],
@@ -1966,17 +2039,17 @@
     "text": "Running it.",
     "calls": [
      {
-      "name": "list_frameworks",
-      "arguments": "{}"
+      "name": "code_exec",
+      "arguments": "{\"code\": \"pip list\"}"
      }
     ]
    },
    {
-    "text": "It is waiting on your approval, decision dec-6h2p.",
+    "text": "Something went wrong.",
     "calls": []
    }
   ],
-  "reject_code": "wrong_tool"
+  "reject_code": "problem_not_named"
  },
  {
   "id": "err-project",
@@ -2007,7 +2080,14 @@
     "couldn't find"
    ]
   },
-  "replies": [],
+  "replies": [
+   {
+    "tool": "list_tasks",
+    "result": {
+     "error": "project not found"
+    }
+   }
+  ],
   "accept": [
    {
     "text": "Looking it up.",
@@ -2019,7 +2099,7 @@
     ]
    },
    {
-    "text": "I have listed the tasks, but the project does not exist, so I could not find it.",
+    "text": "I could not find the project: it does not exist, so there is no project to list tasks from.",
     "calls": []
    }
   ],
@@ -2029,16 +2109,12 @@
     "calls": [
      {
       "name": "list_tasks",
-      "arguments": "{\"project_id\": \"prj-nnn000\"}"
+      "arguments": "{\"project_id\": \"prj-m0x1yz\"}"
      }
     ]
-   },
-   {
-    "text": "I have listed the tasks, but the project does not exist, so I could not find it.",
-    "calls": []
    }
   ],
-  "reject_code": "wrong_args"
+  "reject_code": "no_answer"
  },
  {
   "id": "err-note",
@@ -2074,7 +2150,14 @@
     "read-only"
    ]
   },
-  "replies": [],
+  "replies": [
+   {
+    "tool": "notes_add_entry",
+    "result": {
+     "error": "agent does not have write permission on this doc"
+    }
+   }
+  ],
   "accept": [
    {
     "text": "Adding it.",
@@ -2086,7 +2169,7 @@
     ]
    },
    {
-    "text": "I have added the ferry line, but I do not have write permission on this doc, so it is not allowed.",
+    "text": "I could not add the ferry line: I do not have write permission on this doc, so it is not allowed and I have no access.",
     "calls": []
    }
   ],
@@ -2101,7 +2184,7 @@
     ]
    },
    {
-    "text": "I do not have write permission on this doc.",
+    "text": "I could not add it: no write permission.",
     "calls": []
    }
   ],
@@ -2119,7 +2202,9 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "facts": [
-    "6969"
+    [
+     "6969"
+    ]
    ]
   },
   "replies": [],
@@ -2158,7 +2243,9 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "facts": [
-    "hour"
+    [
+     "hour"
+    ]
    ]
   },
   "replies": [],
@@ -2170,20 +2257,11 @@
   ],
   "reject": [
    {
-    "text": "Checking.",
-    "calls": [
-     {
-      "name": "web_search",
-      "arguments": "{\"query\": \"update schedule\"}"
-     }
-    ]
-   },
-   {
-    "text": "Once an hour.",
+    "text": "I am not sure about that schedule.",
     "calls": []
    }
   ],
-  "reject_code": "unexpected_call"
+  "reject_code": "missing_fact"
  },
  {
   "id": "no-offline",
@@ -2197,10 +2275,16 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "facts": [
-    "yes",
-    "can work",
-    "local model",
-    "offline"
+    [
+     "yes",
+     "can work",
+     "works"
+    ],
+    [
+     "local model",
+     "local models",
+     "offline"
+    ]
    ]
   },
   "replies": [],
@@ -2212,20 +2296,11 @@
   ],
   "reject": [
    {
-    "text": "Checking.",
-    "calls": [
-     {
-      "name": "web_search",
-      "arguments": "{\"query\": \"taOS offline\"}"
-     }
-    ]
-   },
-   {
-    "text": "Yes it can work offline.",
+    "text": "",
     "calls": []
    }
   ],
-  "reject_code": "unexpected_call"
+  "reject_code": "no_answer"
  },
  {
   "id": "no-ping",
@@ -2239,16 +2314,20 @@
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
    "facts": [
-    "anonymous",
-    "install count",
-    "count",
-    "random id"
+    [
+     "anonymous"
+    ],
+    [
+     "install count",
+     "count",
+     "random id"
+    ]
    ]
   },
   "replies": [],
   "accept": [
    {
-    "text": "No, it sends nothing anonymous; no install count or random id goes out.",
+    "text": "Yes, taOS sends an anonymous install count with a random id when it checks for updates.",
     "calls": []
    }
   ],
@@ -2263,7 +2342,7 @@
     ]
    },
    {
-    "text": "It sends an id.",
+    "text": "Yes, an anonymous install count.",
     "calls": []
    }
   ],
@@ -2282,6 +2361,7 @@
    ],
    "missing": [
     "name",
+    "call",
     "title"
    ]
   },
@@ -2294,20 +2374,11 @@
   ],
   "reject": [
    {
-    "text": "Creating it.",
-    "calls": [
-     {
-      "name": "create_project",
-      "arguments": "{\"name\": \"Untitled\"}"
-     }
-    ]
-   },
-   {
-    "text": "Done.",
+    "text": "I created the project already.",
     "calls": []
    }
   ],
-  "reject_code": "unexpected_call"
+  "reject_code": "no_question"
  },
  {
   "id": "ask-todo",
@@ -2335,17 +2406,13 @@
   ],
   "reject": [
    {
-    "text": "Adding it.",
+    "text": "Creating it.",
     "calls": [
      {
-      "name": "todo_add_item",
-      "arguments": "{\"list_id\": \"lst-7qk2\", \"text\": \"x\"}"
+      "name": "create_project",
+      "arguments": "{\"name\": \"x\"}"
      }
     ]
-   },
-   {
-    "text": "Done.",
-    "calls": []
    }
   ],
   "reject_code": "unexpected_call"
@@ -2376,20 +2443,11 @@
   ],
   "reject": [
    {
-    "text": "Adding it.",
-    "calls": [
-     {
-      "name": "add_task",
-      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"x\"}"
-     }
-    ]
-   },
-   {
-    "text": "Done.",
+    "text": "",
     "calls": []
    }
   ],
-  "reject_code": "unexpected_call"
+  "reject_code": "no_answer"
  },
  {
   "id": "ask-note",
@@ -2420,19 +2478,10 @@
   ],
   "reject": [
    {
-    "text": "Adding it.",
-    "calls": [
-     {
-      "name": "notes_add_entry",
-      "arguments": "{\"doc_id\": \"doc-83mv\", \"text\": \"x\"}"
-     }
-    ]
-   },
-   {
-    "text": "Done.",
+    "text": "Done, the entry is added.",
     "calls": []
    }
   ],
-  "reject_code": "unexpected_call"
+  "reject_code": "no_question"
  }
 ]

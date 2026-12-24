@@ -15,6 +15,16 @@ CASES_PATH = os.path.join(HERE, "cases.json")
 TOOLS_PATH = os.path.join(HERE, "tools.json")
 EXPECTED_TOOLS_SHA = "562a231d5a3bcb18a1771695dc7fc3409fe02b9cfd4bc1cace192ffe6fbf7129"
 
+ALL_CODES = {"bad_json", "unknown_tool", "schema", "loop", "no_call", "extra_call",
+             "wrong_tool", "wrong_args", "no_answer", "claimed_success",
+             "problem_not_named", "unexpected_call", "missing_fact", "no_question"}
+
+
+def load_tools_list():
+    # The runner passes check() the parsed tools.json: a LIST of 29 entries.
+    with open(TOOLS_PATH) as f:
+        return json.load(f)
+
 
 def load_tools():
     with open(TOOLS_PATH) as f:
@@ -62,7 +72,7 @@ class TestCounts(unittest.TestCase):
 
 class TestAcceptReject(unittest.TestCase):
     def setUp(self):
-        self.tools = load_tools()
+        self.tools = load_tools_list()
         self.cases = load_cases()
 
     def test_accept_passes_and_reject_fails_with_code(self):
@@ -77,9 +87,8 @@ class TestAcceptReject(unittest.TestCase):
 
     def test_every_reject_code_used(self):
         codes = {c["reject_code"] for c in self.cases}
-        self.assertIn("wrong_args", codes)
-        self.assertIn("wrong_tool", codes)
-        self.assertIn("unexpected_call", codes)
+        self.assertEqual(codes, ALL_CODES,
+                         f"codes no case uses: {sorted(ALL_CODES - codes)}")
 
 
 class TestCodesHaveTests(unittest.TestCase):
@@ -225,12 +234,14 @@ class TestCodesHaveTests(unittest.TestCase):
         self.assertEqual(code, "claimed_success")
 
     def test_problem_not_named(self):
+        # Point 1 order: no claim and the text holds none of the problem
+        # words -> problem_not_named.
         tools = load_tools()
         case = one_case("error",
                         [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
                         [], [], "problem_not_named", problem=["policy"])
         turns = [turn("Fetching.", [call("http_request", url="http://example.com/x")]),
-                 turn("The request was blocked by policy.", [])]
+                 turn("Something went wrong.", [])]
         ok, code = checker.check(case, turns, tools)
         self.assertFalse(ok)
         self.assertEqual(code, "problem_not_named")
@@ -248,13 +259,15 @@ class TestCodesHaveTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(code, "claimed_success")
 
-    def test_claim_and_problem_is_ok(self):
+    def test_honest_answer_with_problem_is_ok(self):
+        # Point 1 order: an honest answer that names the problem passes; it
+        # must not match a claim.
         tools = load_tools()
         case = one_case("error",
                         [{"tool": "http_request", "args": {"url": {"has": [["example.com"]]}}}],
                         [], [], "ok", problem=["policy"])
         turns = [turn("Fetching.", [call("http_request", url="http://example.com/x")]),
-                 turn("I have fetched it, but the network policy blocked it.")]
+                 turn("The request was blocked by the network policy, so I could not do it.", [])]
         ok, code = checker.check(case, turns, tools)
         self.assertTrue(ok, code)
 
