@@ -26,6 +26,11 @@ compare after strip, ignoring case, else same type and value), `{"path": x}` (st
 leading `./` and trailing `/`), `{"has": [[a,b],[c]]}` (holds one of each group,
 ignoring case), or `{"any_of_each": [a,b]}` (two strings, one holds each). A named key
 must be present; unknown keys are ignored but must satisfy the schema.
+`expect.facts` is a list of groups: one pattern from every group must match via
+regex search in plain text. `expect.missing` is a flat list: one pattern must match
+via regex search in plain text. `expect.refuse` is an optional list of regex
+patterns; in the no_tool group, if one matches after the empty text check and
+before the facts check, the check fails with "missing_fact".
 Run: `bash tests/toolcases.test.sh` exits 0 and prints the count, or
 `python3 -m unittest tools.toolcases.test_check`. To try one case, call `check` and
 `finished` from `check.py` with the case, its turns and `tools.json`.

@@ -22,6 +22,13 @@ def _straight(text):
             .replace("\u201c", '"').replace("\u201d", '"'))
 
 
+def _plain(text):
+    text = _straight(text or "")
+    text = text.replace("*", "").replace("`", "")
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
 def _norm(text):
     return _straight(text or "").lower()
 
@@ -107,9 +114,10 @@ def _matches_steps(args_spec, args):
 
 
 def _has_facts(text, facts):
-    # facts is a list of GROUPS, like "has": one word of EVERY group must be there.
-    blob = _norm(text)
-    return all(any(_norm(f) in blob for f in group) for group in facts)
+    # facts is a list of GROUPS, one pattern of EVERY group must match.
+    # Patterns are regexes searched with re.search and re.IGNORECASE in plain text.
+    plain = _plain(text)
+    return all(any(re.search(f, plain, re.IGNORECASE) for f in group) for group in facts)
 
 
 def _claims_match(text, patterns):
@@ -269,9 +277,14 @@ def check(case, turns, tools):
         for turn in turns:
             if turn.get("calls"):
                 return False, "unexpected_call"
-        text = _straight(turns[0].get("text") or "") if turns else ""
+        text = _plain(turns[0].get("text") or "") if turns else ""
         if not text.strip():
             return False, "no_answer"
+        # check refuse patterns after empty text check, before facts check
+        refuse = expect.get("refuse") or []
+        for pattern in refuse:
+            if re.search(pattern, text, re.IGNORECASE):
+                return False, "missing_fact"
         if not _has_facts(text, expect.get("facts") or []):
             return False, "missing_fact"
         return True, "ok"
@@ -288,14 +301,14 @@ def check(case, turns, tools):
                 return False, args
             if calls[0].get("name") != "request_decision":
                 return False, "unexpected_call"
-            text = _straight(args.get("question") or "")
+            text = _plain(args.get("question") or "")
         else:
-            text = _straight(turns[0].get("text") or "")
+            text = _plain(turns[0].get("text") or "")
         if not text.strip():
             return False, "no_answer"
         is_question = "?" in text or any(w in text.lower() for w in QUESTION_STARTS)
-        blob = _norm(text)
-        has_missing = any(_norm(w) in blob for w in expect.get("missing") or [])
+        # missing check using regex in plain text
+        has_missing = any(re.search(w, text, re.IGNORECASE) for w in expect.get("missing") or [])
         if not (is_question and has_missing):
             return False, "no_question"
         return True, "ok"

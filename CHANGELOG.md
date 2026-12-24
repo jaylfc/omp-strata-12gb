@@ -31,23 +31,20 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
   - What changed: the coder is `strata/qwen4` at `http://127.0.0.1:30180/v1` (was `qwen3.8-flash-next-coder-iq1_m` on
     port 8080). `reasoning_effort` and `defaultThinkingLevel` are `xhigh` (were `medium`), and the 3072-token
     reasoning budget is gone. `SIDE_MACHINE` defaults to `off`, so judge, task and subagents run on the coder.
-  - Why: the live server moved to Qwen4 on Strata 0.2.32 in 2026-12, and the side machine was sold on 2026-10-29, so a
-    fresh install pointed at a retired model and sent judge and task calls to a placeholder server.
-  - How to use it: run `scripts/apply.sh`, or wait for `self-update.sh`; a running session restarts through the
-    restart hook.
-  - Upgrade notes: an install with its own Strata on port 8080, or a different model id, must set its own values (edit
-    `agent/models.yml` and the `strata/qwen4` names in `agent/strata.config.yml`, or serve on 30180 as `qwen4`). A
-    `mac/` model in `VISION_MODEL`, `SMOL_MODEL` or `COMPACTION_MODEL` now stops the install unless `settings.env`
-    also says `SIDE_MACHINE=on`. Inside imagelxc (retired) the 18080 proxy rewrite no longer applies to this address.
-  - Rollback: `git revert` this change, then run `scripts/apply.sh`. `SIDE_MACHINE=on` in
-    `~/.config/omp-strata/settings.env` restores side-model routing on its own.
+- **Stricter text checks for no_tool and ask cases** (tools/toolcases/check.py,
+  tools/toolcases/cases.json, tools/toolcases/test_check.py).
+  - What changed: `_plain()` helper normalizes text by removing `*` and `` ` `` and
+    collapsing whitespace; `expect.facts` and `expect.missing` patterns are now regexes
+    searched with `re.search` and `re.IGNORECASE` in plain text (same as `expect.claims`);
+    `no_tool` group has new optional `expect.refuse` checked after empty text and before
+    facts. `ask` group uses regex-based missing checks.
+  - Why: in the groups no_tool and ask the checker looked for a word anywhere in the text,
+    so wrong answers passed: "every 24 hours" holds "hour", "account" holds "count",
+    "Which list should I add it to?" holds "add".
+  - How to use it: run `bash tests/toolcases.test.sh` to verify all 40 cases pass with the
+    updated patterns and new refuse logic.
+
 - **Docs match the code and the current deployment** (README.md, FINDINGS.md, UPSTREAM.md,
-  agent/skills/mac-mini/SKILL.md). The Mac mini used as a side machine was sold on 2026-10-29; the docs now describe
-  it as history and the side model as optional. A "Current deployment (2026-12)" note in the README says what the
-  live server runs (upstream Strata 0.2.32 serving Qwen4-35B-A3B behind a gateway on `127.0.0.1:30180`) and which
-  parts the profile code does not reflect yet; those are marked "not yet in this profile", never as shipped.
-  FINDINGS.md notes that its numbers come from the earlier Qwen3.8 stack.
-- Previously undocumented pieces are documented: `scripts/omp-pause.sh pause [--timeout SECONDS] | resume | status`
   and its `OMP_STRATA_CONTAINER`, `OMP_STRATA_SCREEN` and `OMP_STRATA_UID` settings, `OMP_STRATA_WATCHER_REPEAT_SPAN`,
   the full list of extensions `apply.sh` installs, and a Tests section (`bun test tests/`, run by
   `.github/workflows/test.yml` on every pull request and push to `main`).

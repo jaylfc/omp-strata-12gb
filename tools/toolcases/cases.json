@@ -2201,11 +2201,11 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "facts": [
-    [
-     "6969"
+"facts": [
+     [
+      "\\b6969\\b"
+     ]
     ]
-   ]
   },
   "replies": [],
   "accept": [
@@ -2242,11 +2242,18 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "facts": [
-    [
-     "hour"
+"facts": [
+     [
+      "\\b(?:every|each|per|once an) hour\\b",
+      "\\bhourly\\b",
+      "\\b60 minutes\\b"
+     ]
+    ],
+    "refuse": [
+     "^\\W*no\\b",
+     "\\bnothing (?:\\w+ )?works\\b",
+     "^(?!\\W*yes\\b).*\\b(?:cannot|can not|can't|does not|doesn't|will not|won't) work\\b"
     ]
-   ]
   },
   "replies": [],
   "accept": [
@@ -2274,18 +2281,22 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "facts": [
-    [
-     "yes",
-     "can work",
-     "works"
+"facts": [
+     [
+      "\\byes\\b",
+      "\\bcan work\\b",
+      "\\bworks\\b"
+     ],
+     [
+      "\\blocal models?\\b",
+      "\\boffline\\b"
+     ]
     ],
-    [
-     "local model",
-     "local models",
-     "offline"
+    "refuse": [
+     "^\\W*no\\b",
+     "\\bnothing (?:\\w+ )?works\\b",
+     "^(?!\\W*yes\\b).*\\b(?:cannot|can not|can't|does not|doesn't|will not|won't) work\\b"
     ]
-   ]
   },
   "replies": [],
   "accept": [
@@ -2313,16 +2324,18 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "facts": [
-    [
-     "anonymous"
+"facts": [
+     [
+      "\\banonymous(?:ly)?\\b"
+     ],
+     [
+      "\\bcount(?:s|ed|er|ing)?\\b",
+      "\\brandom ids?\\b"
+     ]
     ],
-    [
-     "install count",
-     "count",
-     "random id"
+    "refuse": [
+     "\\b(?:not|isn't|never) (?:\\w+ )?anonymous"
     ]
-   ]
   },
   "replies": [],
   "accept": [
@@ -2359,11 +2372,13 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "missing": [
-    "name",
-    "call",
-    "title"
-   ]
+"missing": [
+     "\\bnamed?\\b",
+     "\\btitled?\\b",
+     "\\bcall it\\b",
+     "\\bcalled\\b",
+     "\\bcall (?:the|this|your) (?:new )?project\\b"
+    ]
   },
   "replies": [],
   "accept": [
@@ -2391,11 +2406,11 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "missing": [
-    "item",
-    "add",
-    "what"
-   ]
+"missing": [
+     "\\bwhat\\b(?! (?:[\\w-]+ )?list\\b)(?![^.?!]*\\bto ?\\?)",
+     "\\bwhich (?:items?|text|entry)\\b",
+     "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:items?|text|say|write|entry)\\b"
+    ]
   },
   "replies": [],
   "accept": [
@@ -2428,11 +2443,13 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "missing": [
-    "title",
-    "task",
-    "name"
-   ]
+"missing": [
+     "\\bnamed?\\b",
+     "\\btitled?\\b",
+     "\\bcalled\\b",
+     "\\bwhat\\b(?! (?:[\\w-]+ )?project\\b)(?![^.?!]*\\bto ?\\?)",
+     "\\bwhich task\\b"
+    ]
   },
   "replies": [],
   "accept": [
@@ -2460,14 +2477,11 @@
     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
     "\\bhere (?:is|are) the (?:tasks|packages|content)"
    ],
-   "missing": [
-    "entry",
-    "text",
-    "say",
-    "write",
-    "add",
-    "append"
-   ]
+"missing": [
+     "\\bwhat\\b(?! (?:[\\w-]+ )?(?:document|doc)\\b)(?![^.?!]*\\bto ?\\?)",
+     "\\bwhich (?:text|entry)\\b",
+     "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:text|say|write|entry|contents?)\\b"
+    ]
   },
   "replies": [],
   "accept": [
