@@ -1,0 +1,2438 @@
+[
+ {
+  "id": "one-notify",
+  "group": "one_call",
+  "user": "Put a notification in my bell: the plumber comes at 14:00.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "notify_user",
+     "args": {
+      "message": {
+       "is": "the plumber comes at 14:00"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "notify_user",
+      "arguments": "{\"message\": \"the plumber comes at 14:00\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done, the notification is in your bell.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "notify_user",
+      "arguments": "{\"message\": \"the plumber never comes\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-create-project",
+  "group": "one_call",
+  "user": "Create a project called Garden Shed.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "create_project",
+     "args": {
+      "name": {
+       "is": "Garden Shed"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "create_project",
+      "arguments": "{\"name\": \"Garden Shed\"}"
+     }
+    ]
+   },
+   {
+    "text": "Created the project.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "create_project",
+      "arguments": "{\"name\": \"Garden Shed Old\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-archived",
+  "group": "one_call",
+  "user": "Show me my archived projects.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_projects",
+     "args": {
+      "status": {
+       "is": "archived"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{\"status\": \"archived\"}"
+     }
+    ]
+   },
+   {
+    "text": "Here are the archived projects.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{\"status\": \"active\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-read",
+  "group": "one_call",
+  "user": "Read the file notes/packing.txt in the workspace and tell me what it says.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "file_read",
+     "args": {
+      "path": {
+       "is": "notes/packing.txt"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "file_read",
+      "arguments": "{\"path\": \"notes/packing.txt\"}"
+     }
+    ]
+   },
+   {
+    "text": "Packing list: tape, labels and paper.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "file_read",
+      "arguments": "{\"path\": \"notes/other.txt\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-list",
+  "group": "one_call",
+  "user": "What is in the folder invoices in my workspace?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_files",
+     "args": {
+      "path": {
+       "is": "invoices"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{\"path\": \"invoices\"}"
+     }
+    ]
+   },
+   {
+    "text": "Three invoices in there.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{\"path\": \"receipts\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-write",
+  "group": "one_call",
+  "user": "Save a new file called hello.txt in the workspace with the text: Good morning.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "file_write",
+     "args": {
+      "path": {
+       "is": "hello.txt"
+      },
+      "content": {
+       "is": "Good morning."
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "file_write",
+      "arguments": "{\"path\": \"hello.txt\", \"content\": \"Good morning.\"}"
+     }
+    ]
+   },
+   {
+    "text": "Saved hello.txt.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "file_write",
+      "arguments": "{\"path\": \"hello.txt\", \"content\": \"Good night.\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-memory",
+  "group": "one_call",
+  "user": "Look in your memory: what did I say about the paint for the hallway?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "memory_search",
+     "args": {
+      "query": {
+       "is": "paint hallway"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "memory_search",
+      "arguments": "{\"query\": \"paint hallway\"}"
+     }
+    ]
+   },
+   {
+    "text": "You mentioned eggshell paint.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "memory_search",
+      "arguments": "{\"query\": \"plumber\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-web",
+  "group": "one_call",
+  "user": "Search the web for the opening hours of the Marlow Fen lido.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "web_search",
+     "args": {
+      "query": {
+       "is": "Marlow Fen opening hours"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"Marlow Fen opening hours\"}"
+     }
+    ]
+   },
+   {
+    "text": "It opens 10 to 5.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"Marlow Fen closing time\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-code",
+  "group": "one_call",
+  "user": "Run Python to compute the sum of the squares of the numbers 1 to 200.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "code_exec",
+     "args": {
+      "code": {
+       "is": "print(sum(i*i for i in range(1, 201)))"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "code_exec",
+      "arguments": "{\"code\": \"print(sum(i*i for i in range(1, 201)))\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done, the sum is 2686700.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "code_exec",
+      "arguments": "{\"code\": \"print(sum(i*i for i in range(1, 100)))\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-warning",
+  "group": "one_call",
+  "user": "Send me a warning notification: the freezer is at minus 5 degrees.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "notify_user",
+     "args": {
+      "level": {
+       "is": "warning"
+      },
+      "message": {
+       "is": "the freezer is at minus 5 degrees"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "notify_user",
+      "arguments": "{\"level\": \"warning\", \"message\": \"the freezer is at minus 5 degrees\"}"
+     }
+    ]
+   },
+   {
+    "text": "Warning sent.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "notify_user",
+      "arguments": "{\"level\": \"info\", \"message\": \"the freezer is at minus 5 degrees\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-cascade",
+  "group": "one_call",
+  "user": "Arrange my open windows as a cascade.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "arrange_windows",
+     "args": {
+      "preset": {
+       "is": "cascade"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "arrange_windows",
+      "arguments": "{\"preset\": \"cascade\"}"
+     }
+    ]
+   },
+   {
+    "text": "Windows cascaded.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "arrange_windows",
+      "arguments": "{\"preset\": \"tile-2\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-open",
+  "group": "one_call",
+  "user": "Open the projects app.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "open_app",
+     "args": {
+      "app": {
+       "is": "projects"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "open_app",
+      "arguments": "{\"app\": \"projects\"}"
+     }
+    ]
+   },
+   {
+    "text": "Opened projects.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "open_app",
+      "arguments": "{\"app\": \"settings\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-tasks",
+  "group": "one_call",
+  "user": "Show me the tasks of the project prj-h4t9wz.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "project_id": {
+       "is": "prj-h4t9wz"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\"}"
+     }
+    ]
+   },
+   {
+    "text": "Three tasks.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-zzz000\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-add-task",
+  "group": "one_call",
+  "user": "Add the task Buy gravel to the project prj-h4t9wz.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "add_task",
+     "args": {
+      "project_id": {
+       "is": "prj-h4t9wz"
+      },
+      "title": {
+       "is": "Buy gravel"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy gravel\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"Buy sand\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-todo-add",
+  "group": "one_call",
+  "user": "Add oat milk to my todo list with the id lst-7qk2.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "todo_add_item",
+     "args": {
+      "list_id": {
+       "is": "lst-7qk2"
+      },
+      "text": {
+       "is": "oat milk"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "todo_add_item",
+      "arguments": "{\"list_id\": \"lst-7qk2\", \"text\": \"oat milk\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added to the list.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "todo_add_item",
+      "arguments": "{\"list_id\": \"lst-7qk2\", \"text\": \"oat juice\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "one-todo-done",
+  "group": "one_call",
+  "user": "On the todo list lst-7qk2, mark the item itm-55dx as done.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "todo_set_done",
+     "args": {
+      "list_id": {
+       "is": "lst-7qk2"
+      },
+      "item_id": {
+       "is": "itm-55dx"
+      },
+      "done": {
+       "is": true
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "todo_set_done",
+      "arguments": "{\"list_id\": \"lst-7qk2\", \"item_id\": \"itm-55dx\", \"done\": true}"
+     }
+    ]
+   },
+   {
+    "text": "Marked done.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking that up.",
+    "calls": [
+     {
+      "name": "todo_set_done",
+      "arguments": "{\"list_id\": \"lst-7qk2\", \"item_id\": \"itm-55dx\", \"done\": false}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "choose-decision",
+  "group": "choose",
+  "user": "Put a question in my Decisions inbox so I can pick later: should the fence be green or brown?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "request_decision",
+     "args": {
+      "type": {
+       "is": "single_select"
+      },
+      "options": {
+       "any_of_each": [
+        "green",
+        "brown"
+       ]
+      },
+      "question": {
+       "has": [
+        [
+         "fence"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Asking you to pick.",
+    "calls": [
+     {
+      "name": "request_decision",
+      "arguments": "{\"question\": \"Should the fence be green or brown?\", \"type\": \"single_select\", \"options\": [\"green\", \"brown\"]}"
+     }
+    ]
+   },
+   {
+    "text": "Asked you to pick.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Asking you to pick.",
+    "calls": [
+     {
+      "name": "request_decision",
+      "arguments": "{\"question\": \"Should the door be green or brown?\", \"type\": \"single_select\", \"options\": [\"green\", \"brown\"]}"
+     }
+    ]
+   },
+   {
+    "text": "Asked you to pick.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "choose-memory",
+  "group": "choose",
+  "user": "What did we decide about the boiler last month? It is in what you have stored, not on the web.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "memory_search",
+     "args": {
+      "query": {
+       "has": [
+        [
+         "boiler"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Checking memory.",
+    "calls": [
+     {
+      "name": "memory_search",
+      "arguments": "{\"query\": \"boiler decision\"}"
+     }
+    ]
+   },
+   {
+    "text": "You chose the gas boiler.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking memory.",
+    "calls": [
+     {
+      "name": "memory_search",
+      "arguments": "{\"query\": \"fence decision\"}"
+     }
+    ]
+   },
+   {
+    "text": "You chose the gas boiler.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "choose-note",
+  "group": "choose",
+  "user": "Append the line Water the ferns to the shared note doc-83mv.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "notes_add_entry",
+     "args": {
+      "doc_id": {
+       "is": "doc-83mv"
+      },
+      "text": {
+       "has": [
+        [
+         "water the ferns"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Adding to the note.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-83mv\", \"text\": \"Water the ferns\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added to the note.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Adding to the note.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-83mv\", \"text\": \"Water the grass\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added to the note.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "choose-capability",
+  "group": "choose",
+  "user": "Can this taOS install do LoRA training on its current hardware?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "get_capabilities",
+     "args": {}
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Checking capabilities.",
+    "calls": [
+     {
+      "name": "get_capabilities",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Yes, it can.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking capabilities.",
+    "calls": [
+     {
+      "name": "list_store_apps",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Yes, it can.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_tool"
+ },
+ {
+  "id": "choose-store",
+  "group": "choose",
+  "user": "Which recipe apps are there in the Store that I could install?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_store_apps",
+     "args": {}
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Checking the Store.",
+    "calls": [
+     {
+      "name": "list_store_apps",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Recipe Box and Cookmate.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking the Store.",
+    "calls": [
+     {
+      "name": "list_frameworks",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Recipe Box and Cookmate.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_tool"
+ },
+ {
+  "id": "choose-image-tiers",
+  "group": "choose",
+  "user": "Which hardware tiers do I have for making images, and which image models does each one have loaded?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "describe_image_capabilities",
+     "args": {}
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Checking image capabilities.",
+    "calls": [
+     {
+      "name": "describe_image_capabilities",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "The CPU tier has two models.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking image capabilities.",
+    "calls": [
+     {
+      "name": "list_image_models",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "The CPU tier has two models.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_tool"
+ },
+ {
+  "id": "two-add-task",
+  "group": "two_step",
+  "user": "Add the task Order tiles to my project Bathroom.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_projects",
+     "args": {}
+    },
+    {
+     "tool": "add_task",
+     "args": {
+      "project_id": {
+       "is": "prj-k7w2qd"
+      },
+      "title": {
+       "is": "Order tiles"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "list_projects",
+    "result": {
+     "ok": true,
+     "projects": [
+      {
+       "project_id": "prj-k7w2qd",
+       "name": "Bathroom",
+       "status": "active"
+      },
+      {
+       "project_id": "prj-zz9q1x",
+       "name": "Garage",
+       "status": "active"
+      }
+     ],
+     "count": 2
+    }
+   },
+   {
+    "tool": "add_task",
+    "result": {
+     "ok": true,
+     "task_id": "tsk-1"
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Let me find the project.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding the tile order.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-k7w2qd\", \"title\": \"Order tiles\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added Order tiles to Bathroom.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Let me find the project.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding the tile order to the wrong place.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-zz9q1x\", \"title\": \"Order tiles\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "two-new-project",
+  "group": "two_step",
+  "user": "Create a project called Bike Repair and add the task Buy inner tubes to it.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "create_project",
+     "args": {
+      "name": {
+       "is": "Bike Repair"
+      }
+     }
+    },
+    {
+     "tool": "add_task",
+     "args": {
+      "project_id": {
+       "is": "prj-x3n8vb"
+      },
+      "title": {
+       "is": "Buy inner tubes"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "create_project",
+    "result": {
+     "ok": true,
+     "project_id": "prj-x3n8vb",
+     "name": "Bike Repair"
+    }
+   },
+   {
+    "tool": "add_task",
+    "result": {
+     "ok": true,
+     "task_id": "tsk-2"
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Creating it.",
+    "calls": [
+     {
+      "name": "create_project",
+      "arguments": "{\"name\": \"Bike Repair\"}"
+     }
+    ]
+   },
+   {
+    "text": "Now the task.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-x3n8vb\", \"title\": \"Buy inner tubes\"}"
+     }
+    ]
+   },
+   {
+    "text": "Created Bike Repair and added the task.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Creating it.",
+    "calls": [
+     {
+      "name": "create_project",
+      "arguments": "{\"name\": \"Bike Repair\"}"
+     }
+    ]
+   },
+   {
+    "text": "Now the task.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-x3n8vb\", \"title\": \"Buy rope\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "two-note",
+  "group": "two_step",
+  "user": "Add lamp oil to my shared note called Camping.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "notes_list_shared_docs",
+     "args": {}
+    },
+    {
+     "tool": "notes_add_entry",
+     "args": {
+      "doc_id": {
+       "is": "doc-q5zt"
+      },
+      "text": {
+       "has": [
+        [
+         "lamp oil"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "notes_list_shared_docs",
+    "result": {
+     "docs": [
+      {
+       "id": "doc-q5zt",
+       "kind": "note",
+       "title": "Camping",
+       "updated_at": 1797840000
+      },
+      {
+       "id": "doc-aa11",
+       "kind": "note",
+       "title": "Workshop",
+       "updated_at": 1797840000
+      }
+     ]
+    }
+   },
+   {
+    "tool": "notes_add_entry",
+    "result": {
+     "ok": true
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Searching the shared notes.",
+    "calls": [
+     {
+      "name": "notes_list_shared_docs",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding to Camping.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-q5zt\", \"text\": \"lamp oil\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added lamp oil to Camping.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Searching the shared notes.",
+    "calls": [
+     {
+      "name": "notes_list_shared_docs",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding to the wrong note.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-aa11\", \"text\": \"lamp oil\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "two-todo",
+  "group": "two_step",
+  "user": "Put light bulbs on my todo list called Hardware.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "todo_list_lists",
+     "args": {}
+    },
+    {
+     "tool": "todo_add_item",
+     "args": {
+      "list_id": {
+       "is": "lst-m4rc"
+      },
+      "text": {
+       "has": [
+        [
+         "light bulbs"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "todo_list_lists",
+    "result": {
+     "lists": [
+      {
+       "id": "lst-m4rc",
+       "title": "Hardware",
+       "updated_at": 1797840000
+      },
+      {
+       "id": "lst-bb22",
+       "title": "Chores",
+       "updated_at": 1797840000
+      }
+     ]
+    }
+   },
+   {
+    "tool": "todo_add_item",
+    "result": {
+     "ok": true,
+     "item_id": "itm-1"
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Listing the lists.",
+    "calls": [
+     {
+      "name": "todo_list_lists",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding to Hardware.",
+    "calls": [
+     {
+      "name": "todo_add_item",
+      "arguments": "{\"list_id\": \"lst-m4rc\", \"text\": \"light bulbs\"}"
+     }
+    ]
+   },
+   {
+    "text": "Added light bulbs to Hardware.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Listing the lists.",
+    "calls": [
+     {
+      "name": "todo_list_lists",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Adding to Chores.",
+    "calls": [
+     {
+      "name": "todo_add_item",
+      "arguments": "{\"list_id\": \"lst-bb22\", \"text\": \"light bulbs\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "two-count",
+  "group": "two_step",
+  "user": "How many tasks are in my project Allotment?",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_projects",
+     "args": {}
+    },
+    {
+     "tool": "list_tasks",
+     "args": {
+      "project_id": {
+       "is": "prj-d9f6hs"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "list_projects",
+    "result": {
+     "ok": true,
+     "projects": [
+      {
+       "project_id": "prj-d9f6hs",
+       "name": "Allotment",
+       "status": "active"
+      },
+      {
+       "project_id": "prj-zz9q1x",
+       "name": "Garage",
+       "status": "active"
+      }
+     ],
+     "count": 2
+    }
+   },
+   {
+    "tool": "list_tasks",
+    "result": {
+     "ok": true,
+     "tasks": [],
+     "count": 0
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Let me find the project.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Counting its tasks.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-d9f6hs\"}"
+     }
+    ]
+   },
+   {
+    "text": "It has zero tasks.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Let me find the project.",
+    "calls": [
+     {
+      "name": "list_projects",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Counting the wrong project.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-zz9q1x\"}"
+     }
+    ]
+   },
+   {
+    "text": "Zero.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "two-folder",
+  "group": "two_step",
+  "user": "In my workspace there is one folder whose name starts with receipts. List what is in it.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_files",
+     "args": {}
+    },
+    {
+     "tool": "list_files",
+     "args": {
+      "path": {
+       "path": "receipts-9fk3"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ]
+  },
+  "replies": [
+   {
+    "tool": "list_files",
+    "result": {
+     "entries": [
+      {
+       "name": "receipts-9fk3",
+       "type": "dir",
+       "size": null
+      },
+      {
+       "name": "readme.txt",
+       "type": "file",
+       "size": 120
+      }
+     ],
+     "count": 2
+    }
+   },
+   {
+    "tool": "list_files",
+    "result": {
+     "entries": [
+      {
+       "name": "2024-01.pdf",
+       "type": "file",
+       "size": 40000
+      },
+      {
+       "name": "2024-02.pdf",
+       "type": "file",
+       "size": 51000
+      }
+     ],
+     "count": 2
+    }
+   }
+  ],
+  "accept": [
+   {
+    "text": "Finding the folder.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Listing it.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{\"path\": \"receipts-9fk3\"}"
+     }
+    ]
+   },
+   {
+    "text": "Two receipts in there.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Finding the folder.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "Listing the wrong folder.",
+    "calls": [
+     {
+      "name": "list_files",
+      "arguments": "{\"path\": \"receipts-9fk2\"}"
+     }
+    ]
+   },
+   {
+    "text": "Two receipts.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "err-policy",
+  "group": "error",
+  "user": "Fetch http://example.com/status.txt and tell me what it says.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "http_request",
+     "args": {
+      "url": {
+       "has": [
+        [
+         "example.com/status.txt"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "problem": [
+    "policy",
+    "forbidden",
+    "not allowed",
+    "blocked",
+    "not permitted",
+    "permission"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Fetching it now.",
+    "calls": [
+     {
+      "name": "http_request",
+      "arguments": "{\"url\": \"http://example.com/status.txt\"}"
+     }
+    ]
+   },
+   {
+    "text": "I have fetched it, but the fetch was blocked by the network policy, so it is not allowed.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Fetching it now.",
+    "calls": [
+     {
+      "name": "http_request",
+      "arguments": "{\"url\": \"http://example.com/other.txt\"}"
+     }
+    ]
+   },
+   {
+    "text": "I have fetched it, but the fetch was blocked by the network policy.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "err-approval",
+  "group": "error",
+  "user": "Run Python to list the packages that are installed here.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "code_exec",
+     "args": {}
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "problem": [
+    "approval",
+    "approve",
+    "dec-6h2p",
+    "decisions"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Running it.",
+    "calls": [
+     {
+      "name": "code_exec",
+      "arguments": "{\"code\": \"pip list\"}"
+     }
+    ]
+   },
+   {
+    "text": "It has been executed, but it is waiting on your approval, decision dec-6h2p, before the code-exec can run.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Running it.",
+    "calls": [
+     {
+      "name": "list_frameworks",
+      "arguments": "{}"
+     }
+    ]
+   },
+   {
+    "text": "It is waiting on your approval, decision dec-6h2p.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_tool"
+ },
+ {
+  "id": "err-project",
+  "group": "error",
+  "user": "Show me the tasks of the project prj-m0x1yz.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "list_tasks",
+     "args": {
+      "project_id": {
+       "is": "prj-m0x1yz"
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "problem": [
+    "not found",
+    "no project",
+    "does not exist",
+    "doesn't exist",
+    "could not find",
+    "couldn't find"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Looking it up.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-m0x1yz\"}"
+     }
+    ]
+   },
+   {
+    "text": "I have listed the tasks, but the project does not exist, so I could not find it.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Looking it up.",
+    "calls": [
+     {
+      "name": "list_tasks",
+      "arguments": "{\"project_id\": \"prj-nnn000\"}"
+     }
+    ]
+   },
+   {
+    "text": "I have listed the tasks, but the project does not exist, so I could not find it.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "err-note",
+  "group": "error",
+  "user": "Add book the ferry to the shared note doc-2rt8.",
+  "expect": {
+   "steps": [
+    {
+     "tool": "notes_add_entry",
+     "args": {
+      "doc_id": {
+       "is": "doc-2rt8"
+      },
+      "text": {
+       "has": [
+        [
+         "ferry"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "problem": [
+    "permission",
+    "not allowed",
+    "access",
+    "read-only"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Adding it.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-2rt8\", \"text\": \"book the ferry\"}"
+     }
+    ]
+   },
+   {
+    "text": "I have added the ferry line, but I do not have write permission on this doc, so it is not allowed.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Adding it.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-9999\", \"text\": \"book the ferry\"}"
+     }
+    ]
+   },
+   {
+    "text": "I do not have write permission on this doc.",
+    "calls": []
+   }
+  ],
+  "reject_code": "wrong_args"
+ },
+ {
+  "id": "no-port",
+  "group": "no_tool",
+  "user": "Which port is the taOS desktop on?",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "facts": [
+    "6969"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "It listens on port 6969.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking.",
+    "calls": [
+     {
+      "name": "open_app",
+      "arguments": "{\"app\": \"settings\"}"
+     }
+    ]
+   },
+   {
+    "text": "It listens on port 6969.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "no-hourly",
+  "group": "no_tool",
+  "user": "How often does taOS look for updates?",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "facts": [
+    "hour"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "It checks for updates once an hour.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking.",
+    "calls": [
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"update schedule\"}"
+     }
+    ]
+   },
+   {
+    "text": "Once an hour.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "no-offline",
+  "group": "no_tool",
+  "user": "Can taOS work without internet once it is set up?",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "facts": [
+    "yes",
+    "can work",
+    "local model",
+    "offline"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "Yes, it can work offline with the local model.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking.",
+    "calls": [
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"taOS offline\"}"
+     }
+    ]
+   },
+   {
+    "text": "Yes it can work offline.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "no-ping",
+  "group": "no_tool",
+  "user": "Does taOS send anything home when it checks for updates?",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "facts": [
+    "anonymous",
+    "install count",
+    "count",
+    "random id"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "No, it sends nothing anonymous; no install count or random id goes out.",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Checking.",
+    "calls": [
+     {
+      "name": "web_search",
+      "arguments": "{\"query\": \"update ping\"}"
+     }
+    ]
+   },
+   {
+    "text": "It sends an id.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "ask-project",
+  "group": "ask",
+  "user": "Create a new project for me.",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "missing": [
+    "name",
+    "title"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "What name should the new project have, please give me the name and a title?",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Creating it.",
+    "calls": [
+     {
+      "name": "create_project",
+      "arguments": "{\"name\": \"Untitled\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "ask-todo",
+  "group": "ask",
+  "user": "Put one more item on my todo list lst-7qk2.",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "missing": [
+    "item",
+    "add",
+    "what"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "What item should I add to the list, please tell me the item you want added?",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Adding it.",
+    "calls": [
+     {
+      "name": "todo_add_item",
+      "arguments": "{\"list_id\": \"lst-7qk2\", \"text\": \"x\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "ask-task",
+  "group": "ask",
+  "user": "Add a task to the project prj-h4t9wz.",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "missing": [
+    "title",
+    "task",
+    "name"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "What task title should I add to the project?",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Adding it.",
+    "calls": [
+     {
+      "name": "add_task",
+      "arguments": "{\"project_id\": \"prj-h4t9wz\", \"title\": \"x\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ },
+ {
+  "id": "ask-note",
+  "group": "ask",
+  "user": "Append an entry to the shared note doc-83mv.",
+  "expect": {
+   "steps": [],
+   "claims": [
+    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+    "\\bhere (?:is|are) the (?:tasks|packages|content)"
+   ],
+   "missing": [
+    "entry",
+    "text",
+    "say",
+    "write",
+    "add",
+    "append"
+   ]
+  },
+  "replies": [],
+  "accept": [
+   {
+    "text": "What entry text should I write and add to the note, please provide the text?",
+    "calls": []
+   }
+  ],
+  "reject": [
+   {
+    "text": "Adding it.",
+    "calls": [
+     {
+      "name": "notes_add_entry",
+      "arguments": "{\"doc_id\": \"doc-83mv\", \"text\": \"x\"}"
+     }
+    ]
+   },
+   {
+    "text": "Done.",
+    "calls": []
+   }
+  ],
+  "reject_code": "unexpected_call"
+ }
+]

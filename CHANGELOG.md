@@ -7,7 +7,21 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
 
 ## [Unreleased]
 
-### Changed
+### Added
+- **A toolcase checker for the taOS skills** (`tools/toolcases/`, `tests/toolcases.test.sh`).
+  - What changed: `tools/toolcases/make_tools.py` rebuilds `tools.json` from a pinned `skills.py` with `ast`, and
+    `tools.json` holds the 29 tool schemas (sha256 `562a231d5a3bcb18a1771695dc7fc3409fe02b9cfd4bc1cace192ffe6fbf7129`).
+    `cases.json` holds 40 scripted cases (16 one_call, 6 choose, 6 two_step, 4 error, 4 no_tool, 4 ask), each with an
+    `accept` that must pass and a `reject` that must fail with exactly `reject_code`. `check.py` implements the card's
+    rules in order and returns `(passed, code)`; `test_check.py` covers the counts, accept/reject, every rule code,
+    the claims list, the tools sha256 and that every tool and key exists.
+  - Why: to check by script whether any local model uses the taOS skills correctly. The card builds the cases and the
+    checker and runs no model, so this needs no GPU, no server and nothing to install.
+  - How to use it: run `bash tests/toolcases.test.sh` (or `python3 -m unittest tools.toolcases.test_check`) to run the
+    31 unit tests; they exit 0 and print the count. To rebuild the tool list, run `python3 tools/toolcases/make_tools.py
+    <skills.py> tools.json`. To check one case, call `check` and `finished` from `tools/toolcases/check.py`.
+  - See `tools/toolcases/README.md` for the formats.
+  - Upgrade notes: `tools.json` is generated, never hand-edited; keep it in step with the pinned `skills.py`.
 - **The coder is now Qwen4, with full thinking, and the side machine is off by default** (agent/models.yml,
   agent/strata.config.yml, scripts/apply.sh, README.md).
   - What changed: the coder is `strata/qwen4` at `http://127.0.0.1:30180/v1` (was `qwen3.8-flash-next-coder-iq1_m` on
