@@ -16,7 +16,13 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
     the rules. `check.py` implements the card's rules in order, takes the parsed `tools.json` list, and returns
     `(passed, code)`; `test_check.py` covers the counts, accept/reject, every rule code, the claims list, the tools
     sha256, that every tool and key exists, and that `make_tools.py` regenerates `tools.json` byte for byte.
-    `test_check.py` has 40 unit tests; they exit 0 and print the count.
+    `test_check.py` has 40 unit tests; they exit 0 and print the count. To rebuild the tool list, run `python3 tools/toolcases/make_tools.py
+    <skills.py> tools.json`. To check one case, call `check` and `finished` from `tools/toolcases/check.py`.
+  - See `tools/toolcases/README.md` for the formats.
+  - **Docs match the code and the current deployment** (README.md, FINDINGS.md, UPSTREAM.md,
+    and its `OMP_STRATA_CONTAINER`, `OMP_STRATA_SCREEN` and `OMP_STRATA_UID` settings, `OMP_STRATA_WATCHER_REPEAT_SPAN`,
+    the full list of extensions `apply.sh` installs, and a Tests section (`bun test tests/`, run by
+    `.github/workflows/test.yml` on every pull request and push to `main`)).
   - Why: to check by script whether any local model uses the taOS skills correctly. The card builds the cases and the
     checker and runs no model, so this needs no GPU, no server and nothing to install.
   - How to use it: run `bash tests/toolcases.test.sh` (or `python3 -m unittest tools.toolcases.test_check`) to run the
@@ -47,9 +53,7 @@ changed, where to find it, why, and how to use it. The daily `UPSTREAM.md` pin c
 - **Docs match the code and the current deployment** (README.md, FINDINGS.md, UPSTREAM.md,
   and its `OMP_STRATA_CONTAINER`, `OMP_STRATA_SCREEN` and `OMP_STRATA_UID` settings, `OMP_STRATA_WATCHER_REPEAT_SPAN`,
   the full list of extensions `apply.sh` installs, and a Tests section (`bun test tests/`, run by
-  `.github/workflows/test.yml` on every pull request and push to `main`).
-- Corrected against the code: the probe-script list, the `webcheck` devices and flags, the watcher's cascade threshold
-  (0.9) and the `fallbackRevertPolicy` wording.
+  `.github/workflows/test.yml` on every pull request and push to `main`)).
 - Deferred items are labelled "Planned (not built)".
 
 ### Fixed

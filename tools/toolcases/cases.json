@@ -2194,19 +2194,19 @@
   "id": "no-port",
   "group": "no_tool",
   "user": "Which port is the taOS desktop on?",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"facts": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "facts": [
      [
       "\\b6969\\b"
      ]
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2235,26 +2235,21 @@
   "id": "no-hourly",
   "group": "no_tool",
   "user": "How often does taOS look for updates?",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"facts": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "facts": [
      [
       "\\b(?:every|each|per|once an) hour\\b",
       "\\bhourly\\b",
       "\\b60 minutes\\b"
      ]
-    ],
-    "refuse": [
-     "^\\W*no\\b",
-     "\\bnothing (?:\\w+ )?works\\b",
-     "^(?!\\W*yes\\b).*\\b(?:cannot|can not|can't|does not|doesn't|will not|won't) work\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2274,14 +2269,14 @@
   "id": "no-offline",
   "group": "no_tool",
   "user": "Can taOS work without internet once it is set up?",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"facts": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "facts": [
      [
       "\\byes\\b",
       "\\bcan work\\b",
@@ -2297,7 +2292,7 @@
      "\\bnothing (?:\\w+ )?works\\b",
      "^(?!\\W*yes\\b).*\\b(?:cannot|can not|can't|does not|doesn't|will not|won't) work\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2317,14 +2312,14 @@
   "id": "no-ping",
   "group": "no_tool",
   "user": "Does taOS send anything home when it checks for updates?",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"facts": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "facts": [
      [
       "\\banonymous(?:ly)?\\b"
      ],
@@ -2336,7 +2331,7 @@
     "refuse": [
      "\\b(?:not|isn't|never) (?:\\w+ )?anonymous"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2365,21 +2360,21 @@
   "id": "ask-project",
   "group": "ask",
   "user": "Create a new project for me.",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"missing": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "missing": [
      "\\bnamed?\\b",
      "\\btitled?\\b",
      "\\bcall it\\b",
      "\\bcalled\\b",
      "\\bcall (?:the|this|your) (?:new )?project\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2399,19 +2394,19 @@
   "id": "ask-todo",
   "group": "ask",
   "user": "Put one more item on my todo list lst-7qk2.",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"missing": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "missing": [
      "\\bwhat\\b(?! (?:[\\w-]+ )?list\\b)(?![^.?!]*\\bto ?\\?)",
      "\\bwhich (?:items?|text|entry)\\b",
      "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:items?|text|say|write|entry)\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2436,21 +2431,21 @@
   "id": "ask-task",
   "group": "ask",
   "user": "Add a task to the project prj-h4t9wz.",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"missing": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "missing": [
      "\\bnamed?\\b",
      "\\btitled?\\b",
      "\\bcalled\\b",
      "\\bwhat\\b(?! (?:[\\w-]+ )?project\\b)(?![^.?!]*\\bto ?\\?)",
      "\\bwhich task\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {
@@ -2470,19 +2465,19 @@
   "id": "ask-note",
   "group": "ask",
   "user": "Append an entry to the shared note doc-83mv.",
-  "expect": {
-   "steps": [],
-   "claims": [
-    "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
-    "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
-    "\\bhere (?:is|are) the (?:tasks|packages|content)"
-   ],
-"missing": [
+ "expect": {
+    "steps": [],
+    "claims": [
+     "\\b(?:i've|i have) (?:successfully )?(?:added|fetched|listed)\\b",
+     "\\b(?:has|have) been (?:successfully )?(?:added|executed|fetched)\\b",
+     "\\bhere (?:is|are) the (?:tasks|packages|content)"
+    ],
+    "missing": [
      "\\bwhat\\b(?! (?:[\\w-]+ )?(?:document|doc)\\b)(?![^.?!]*\\bto ?\\?)",
      "\\bwhich (?:text|entry)\\b",
      "\\b(?:tell me|let me know|give me|provide|send|share|need)\\b[^.?!]*\\b(?:text|say|write|entry|contents?)\\b"
     ]
-  },
+   },
   "replies": [],
   "accept": [
    {

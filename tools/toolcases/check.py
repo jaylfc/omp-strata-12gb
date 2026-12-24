@@ -280,7 +280,6 @@ def check(case, turns, tools):
         text = _plain(turns[0].get("text") or "") if turns else ""
         if not text.strip():
             return False, "no_answer"
-        # check refuse patterns after empty text check, before facts check
         refuse = expect.get("refuse") or []
         for pattern in refuse:
             if re.search(pattern, text, re.IGNORECASE):
